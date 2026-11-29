@@ -1,3 +1,5 @@
+using ChessEngine.Core.Pieces;
+
 namespace ChessEngine.Core;
 
 public readonly record struct Position(int x, int y)
@@ -18,4 +20,20 @@ public readonly record struct Position(int x, int y)
     
     public static Position FromIndex(int idx)
         => new((idx%8)+1,(idx/8)+1);
+    
+    public static Position? FromUCI(string uci)
+    {
+        if (uci.Length != 2) return null;
+        string[] files = ["a","b","c","d","e","f","g","h"];
+        
+        var fileStr = uci[0].ToString();
+        var rankStr = uci[1].ToString();
+        
+        var file = files.IndexOf(fileStr);
+        if (file < 0) return null; 
+        
+        if (!int.TryParse(rankStr, out var rank)) return null;
+        
+        return new(file+1,rank);
+    }
 }

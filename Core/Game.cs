@@ -1,9 +1,12 @@
+using ChessEngine.Cli;
 using ChessEngine.Core.Pieces;
 
 namespace ChessEngine.Core;
 
 public class Game
 {
+    private string? LastOutput;
+
     public void Start()
     {
         var board = new Board();
@@ -15,27 +18,43 @@ public class Game
             Console.Clear();
             Console.Write(board);
 
-            var legal = MoveGeneration.GenerateLegalMoves(board,currentColor);
+            Console.WriteLine();
+            
+            if (LastOutput != null)
+            {
+                Console.WriteLine($"{LastOutput}\n");
+                LastOutput = null;
+            }
 
             if (MoveGeneration.IsCheckmate(board, currentColor))
             {
-                Console.WriteLine("CM");
+                LastOutput = "Checkmate";
                 break;
             }
             if (MoveGeneration.IsStalemate(board, currentColor))
             {
-                Console.WriteLine("DR");
+                LastOutput = "Draw";
                 break;
             }
 
-            var input = Console.ReadLine()?.Trim().ToLower() ?? "";
-            if (input is null || input.Length < 4) { Console.WriteLine("IM"); continue; }
-            var chosen = legal.FirstOrDefault(m =>
-                m.From.ToString() == input[..2] && m.To.ToString() == input[2..]);
+            var input = new Prompt($"({(currentColor == PieceColor.White ? "W" : "B")}) > ").GetInput().Trim().ToLower();
+            if (input == string.Empty) { LastOutput = null; continue; }
+            Move move;
 
-            if (chosen.Piece is null) { Console.WriteLine("IM"); continue; }
+            try
+            {
+                move = Move.FromUCI(input);
+            }
+            catch (ArgumentException)
+            {
+                LastOutput = "Illegal move";
+                continue;
+            }
+            
+            var legal = board.FindLegalMove(move, currentColor);
+            if (legal is null) { LastOutput = "Illegal move"; continue; }
 
-            board.ApplyMove(chosen);
+            board.ApplyMove(legal.Value);
             currentColor = board.SideToMove;
         }
     }

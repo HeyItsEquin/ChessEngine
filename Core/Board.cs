@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using ChessEngine.Core.Pieces;
 
 namespace ChessEngine.Core;
@@ -47,6 +48,16 @@ public class Board
         ];
     }
     
+    // Roughly "equal", same move, different data :P
+    public Move? FindLegalMove(Move m, PieceColor forWhom)
+    {
+        var uci = m.UCI();
+        foreach (var legal in MoveGeneration.GenerateLegalMoves(this, forWhom))
+            if (legal.UCI() == uci)
+                return legal;
+        return null;
+    }
+
     public void ApplyMove(Move m)
     {
         if (m.CaptureSquare is Position cs && m.Captured is not null)

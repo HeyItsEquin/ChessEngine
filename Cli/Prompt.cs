@@ -1,9 +1,9 @@
 using System.Drawing;
 using Pastel;
-using TicTacToe.Core.Utils;
+using ChessEngine.Core.Utils;
 using System.Text.RegularExpressions;
 
-namespace TicTacToe.Cli;
+namespace ChessEngine.Cli;
 
 public class Prompt
 {
@@ -77,30 +77,7 @@ public class Prompt
         {
             if (part.Length == 0) continue;
 
-            if (char.IsWhiteSpace(part[0]))
-            {
-                yield return (part, Color.White);
-                continue;
-            }
-
-            if (firstWord)
-            {
-                firstWord = false;
-                if (!CommandRegistry.IsValidCommand(part))
-                    yield return (part.Bold(), Color.PaleVioletRed);
-                else
-                    yield return (part, Color.OliveDrab);
-            }
-            else
-            {
-                Color c = GetArgType(part) switch
-                {
-                    ArgType.Number => Color.White,
-                    ArgType.Player => Color.Goldenrod,
-                    _ => Color.Tan
-                };
-                yield return (part, c);
-            }
+            yield return (part, Color.White);
         }
     }
     
@@ -109,8 +86,6 @@ public class Prompt
         arg = arg.Trim();
         if (int.TryParse(arg, out var _))
             return ArgType.Number;
-        if (arg.ToLowerInvariant() == "x" || arg.ToLowerInvariant() == "o")
-            return ArgType.Player;
         return ArgType.None;
     }
         
@@ -118,6 +93,5 @@ public class Prompt
     {
         None,
         Number,
-        Player,
     }
 }
