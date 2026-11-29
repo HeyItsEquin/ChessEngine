@@ -63,5 +63,8 @@ public class Game
 
         if (LastOutput != null)
             Console.WriteLine(LastOutput);
+        
+        Console.Write("Press any key to continue...");
+        Console.ReadKey();
     }
 }
