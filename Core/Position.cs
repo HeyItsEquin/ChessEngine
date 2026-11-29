@@ -1,5 +1,3 @@
-using ChessEngine.Core.Pieces;
-
 namespace ChessEngine.Core;
 
 public readonly record struct Position(int x, int y)

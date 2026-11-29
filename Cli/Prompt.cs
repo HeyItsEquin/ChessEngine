@@ -71,7 +71,7 @@ public class Prompt
     private static IEnumerable<(string Text, Color Color)> Highlight(string input)
     {
         var parts = Regex.Split(input, @"(\s+)");
-        bool firstWord = true;
+        // bool firstWord = true;
 
         foreach (var part in parts)
         {

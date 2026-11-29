@@ -57,5 +57,11 @@ public class Game
             board.ApplyMove(legal.Value);
             currentColor = board.SideToMove;
         }
+        
+        Console.Clear();
+        Console.WriteLine(board + "\n");
+
+        if (LastOutput != null)
+            Console.WriteLine(LastOutput);
     }
 }
