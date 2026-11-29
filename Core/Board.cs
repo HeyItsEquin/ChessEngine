@@ -1,0 +1,152 @@
+using ChessEngine.Core.Pieces;
+
+namespace ChessEngine.Core;
+
+public class Board
+{
+    private Piece?[] field = new Piece[64];
+    
+    public PieceColor SideToMove { get; set; } = PieceColor.White;
+    public Position? EnPassantTarget { get; set; }
+    public bool WhiteKingSideCastle { get; set; } = true;
+    public bool WhiteQueenSideCastle { get; set; } = true;
+    public bool BlackKingSideCastle { get; set; } = true;
+    public bool BlackQueenSideCastle { get; set; } = true;
+
+    public override string ToString()
+    {
+        var str = "";
+
+        for (var y = 8; y >= 1; y--)
+        {
+            for (var x = 1; x <= 8; x++)
+            {
+                var pos = new Position(x,y);
+                var piece = PieceAt(pos);
+
+                str += piece is null ? "-" : piece.FenIndicator;
+                str += " ";
+            }
+            str += "\n";
+        }
+        
+        return str;
+    }
+
+    public void InitBoard()
+    {
+        field = [
+            new Rook(PieceColor.White),new Knight(PieceColor.White),new Bishop(PieceColor.White),new Queen(PieceColor.White),new King(PieceColor.White),new Bishop(PieceColor.White),new Knight(PieceColor.White),new Rook(PieceColor.White),
+            new Pawn(PieceColor.White),new Pawn(PieceColor.White),new Pawn(PieceColor.White),new Pawn(PieceColor.White),new Pawn(PieceColor.White),new Pawn(PieceColor.White),new Pawn(PieceColor.White),new Pawn(PieceColor.White),
+            null,null,null,null,null,null,null,null,
+            null,null,null,null,null,null,null,null,
+            null,null,null,null,null,null,null,null,
+            null,null,null,null,null,null,null,null,
+            new Pawn(PieceColor.Black),new Pawn(PieceColor.Black),new Pawn(PieceColor.Black),new Pawn(PieceColor.Black),new Pawn(PieceColor.Black),new Pawn(PieceColor.Black),new Pawn(PieceColor.Black),new Pawn(PieceColor.Black),
+            new Rook(PieceColor.Black),new Knight(PieceColor.Black),new Bishop(PieceColor.Black),new Queen(PieceColor.Black),new King(PieceColor.Black),new Bishop(PieceColor.Black),new Knight(PieceColor.Black),new Rook(PieceColor.Black)
+        ];
+    }
+    
+    public void ApplyMove(Move m)
+    {
+        if (m.CaptureSquare is Position cs && m.Captured is not null)
+            SetPieceAt(cs, null);
+
+        SetPieceAt(m.From, null);
+        SetPieceAt(m.To, m.Piece);
+
+        if (m.Type == MoveType.Promotion && m.Promotion is not null)
+        {
+            SetPieceAt(m.To, CreatePiece((PieceType)m.Promotion, m.Piece!.Color));
+        }
+
+        if (m.Type == MoveType.CastleKingSide)
+        {
+            var rook = PieceAt(new Position(8, m.From.y));
+            SetPieceAt(new Position(8, m.From.y), null);
+            SetPieceAt(new Position(6, m.From.y), rook);
+        }
+        else if (m.Type == MoveType.CastleQueenSide)
+        {
+            var rook = PieceAt(new Position(1, m.From.y));
+            SetPieceAt(new Position(1, m.From.y), null);
+            SetPieceAt(new Position(4, m.From.y), rook);
+        }
+        
+        EnPassantTarget = m.Type == MoveType.DoublePawnPush
+            ? new Position(m.From.x, (m.From.y + m.To.y)/2) : null;
+        
+        if (m.Piece is King k)
+        {
+            if (k.Color == PieceColor.White)
+            {
+                WhiteKingSideCastle = false;
+                WhiteQueenSideCastle = false;
+            }
+            if (k.Color == PieceColor.Black)
+            {
+                BlackKingSideCastle = false;
+                BlackQueenSideCastle = false;
+            }
+        }
+        if (m.Piece is Rook r) ClearCastleRight(r.Color, m.From);
+        if (m.Captured is Rook captured && m.CaptureSquare is Position cap) ClearCastleRight(captured.Color, cap);
+
+        SideToMove = SideToMove == PieceColor.White ? PieceColor.Black : PieceColor.White;
+    }
+    
+    private void ClearCastleRight(PieceColor color, Position square)
+    {
+        if (color == PieceColor.White)
+        {
+            if (square == new Position(8,1)) WhiteKingSideCastle = false;
+            if (square == new Position(1,1)) WhiteQueenSideCastle = false;
+        }
+        else
+        {
+            if (square == new Position(8,8)) BlackKingSideCastle = false;
+            if (square == new Position(1,8)) BlackQueenSideCastle = false;
+        }
+    }
+
+    public Piece? PieceAt(Position p) => p.IsOnBoard ? field[p.ToIndex()] : null;
+    public void SetPieceAt(Position p, Piece? piece)
+    {
+        if (p.IsOnBoard) field[p.ToIndex()] = piece;
+    }
+
+    public bool IsEmpty(Position p) => p.IsOnBoard && PieceAt(p) is null;
+
+    public Position? FindKing(PieceColor c)
+    {
+        for (int i = 0; i < 64; i++)
+            if (field[i] is King k && k.Color == c)
+                return Position.FromIndex(i);
+        return null;
+    }
+
+    public Board Clone()
+    {
+        return new Board
+        {
+            field = (Piece?[])field.Clone(),
+            SideToMove = SideToMove,
+            EnPassantTarget = EnPassantTarget,
+            WhiteKingSideCastle = WhiteKingSideCastle,
+            WhiteQueenSideCastle = WhiteQueenSideCastle,
+            BlackKingSideCastle = BlackKingSideCastle,
+            BlackQueenSideCastle = BlackQueenSideCastle
+        };
+    }
+
+    private static Piece CreatePiece(PieceType t, PieceColor c) => t switch
+    {
+        PieceType.Pawn => new Pawn(c),
+        PieceType.Knight => new Knight(c),
+        PieceType.Bishop => new Bishop(c),
+        PieceType.Rook => new Rook(c),
+        PieceType.Queen => new Queen(c),
+        PieceType.King => new King(c),
+        _ => throw new ArgumentOutOfRangeException(nameof(t))
+    };
+}
