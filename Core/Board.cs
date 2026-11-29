@@ -30,7 +30,7 @@ public class Board
             str += "\n";
         }
         
-        return str;
+        return str.Trim();
     }
 
     public void InitBoard()

@@ -16,9 +16,7 @@ public class Game
         while (true)
         {
             Console.Clear();
-            Console.Write(board);
-
-            Console.WriteLine();
+            Console.WriteLine(board + "\n");
             
             if (LastOutput != null)
             {
