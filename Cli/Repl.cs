@@ -47,6 +47,8 @@ public class Repl
             var input = Read();
             if (input == string.Empty) continue;
             Evaluate(input);
+            
+            Game.CurrentColor = Game.Board.SideToMove;
         }
         
         if (!manualQuit)
