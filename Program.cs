@@ -1,12 +1,9 @@
-﻿using ChessEngine.Core;
-using ChessEngine.Core.Pieces;
+﻿using ChessEngine.Cli;
 
 public class Program
 {
     public static void Main(string[] args)
     {
-        Game g = new();
-
-        g.Start();
+        new Repl().Start();
     }
 }

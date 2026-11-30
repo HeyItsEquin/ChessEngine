@@ -14,6 +14,8 @@ public class Board
     public bool WhiteQueenSideCastle { get; set; } = true;
     public bool BlackKingSideCastle { get; set; } = true;
     public bool BlackQueenSideCastle { get; set; } = true;
+    
+    public bool Initialized { get; private set; } = false;
 
     public override string ToString()
     {
@@ -47,6 +49,7 @@ public class Board
             new Pawn(PieceColor.Black),new Pawn(PieceColor.Black),new Pawn(PieceColor.Black),new Pawn(PieceColor.Black),new Pawn(PieceColor.Black),new Pawn(PieceColor.Black),new Pawn(PieceColor.Black),new Pawn(PieceColor.Black),
             new Rook(PieceColor.Black),new Knight(PieceColor.Black),new Bishop(PieceColor.Black),new Queen(PieceColor.Black),new King(PieceColor.Black),new Bishop(PieceColor.Black),new Knight(PieceColor.Black),new Rook(PieceColor.Black)
         ];
+        Initialized = true;
     }
     
     // Roughly "equal", same move, different data :P
@@ -138,6 +141,19 @@ public class Board
 
         var legal = FindLegalMove(m, SideToMove) ?? throw new UCIParseException(uci);
         ApplyMove(legal);
+    }
+
+    public bool TryApplyMove(Move move, out string? failReason)
+    {
+        failReason = null;
+        var legal = FindLegalMove(move,SideToMove);
+        if (legal is null)
+        {
+            failReason = lastInvalidReason;
+            return false;
+        }
+        ApplyMove((Move)legal);
+        return true;
     }
 
     private void ClearCastleRight(PieceColor color, Position square)

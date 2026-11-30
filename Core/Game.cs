@@ -1,4 +1,5 @@
 using System.Drawing;
+using System.Dynamic;
 using ChessEngine.Cli;
 using ChessEngine.Core.Pieces;
 using Pastel;
@@ -17,13 +18,35 @@ public class Game
     
     private List<string> outputBuffer = [];
     
-    private Board board = new();
+    public Board Board { get; private set; } = new();
+    public bool InGame { get; private set; } = false;
+
+    public PieceColor CurrentColor { get; set; } = PieceColor.White;
+
+    public void StartDeferred()
+    {
+        Board = new Board();
+        Board.InitBoard();
+        CurrentColor = PieceColor.White;
+        InGame = true;
+    }
+    
+    public bool IsCheckmate()
+    {
+        return InGame && Board.Initialized && MoveGeneration.IsCheckmate(Board, CurrentColor);
+    }
+    
+    public bool IsStalemate()
+    {
+        return InGame && Board.Initialized && MoveGeneration.IsStalemate(Board, CurrentColor);
+    }
 
     public void Start()
     {
-        board = new Board();
-        board.InitBoard();
+        Board = new Board();
+        Board.InitBoard();
         var currentColor = PieceColor.White;
+        InGame = true;
 
         while (true)
         {
@@ -32,12 +55,12 @@ public class Game
             
             WriteLogs();
 
-            if (MoveGeneration.IsCheckmate(board, currentColor))
+            if (MoveGeneration.IsCheckmate(Board, currentColor))
             {
                 Log("Checkmate!");
                 break;
             }
-            if (MoveGeneration.IsStalemate(board, currentColor))
+            if (MoveGeneration.IsStalemate(Board, currentColor))
             {
                 Log("Draw!");
                 break;
@@ -57,10 +80,10 @@ public class Game
                 continue;
             }
             
-            var legal = board.FindLegalMove(move, currentColor);
+            var legal = Board.FindLegalMove(move, currentColor);
             if (legal is null)
             {
-                var reason = board.GetLastInvalidReason();
+                var reason = Board.GetLastInvalidReason();
                 if (reason is not null)
                     Log($"Illegal Move\n{reason}", LogLevel.Error);
                 else
@@ -68,12 +91,12 @@ public class Game
                 continue;
             }
 
-            board.ApplyMove(legal.Value);
-            currentColor = board.SideToMove;
+            Board.ApplyMove(legal.Value);
+            currentColor = Board.SideToMove;
         }
         
         Console.Clear();
-        Console.WriteLine(board + "\n");
+        Console.WriteLine(Board + "\n");
 
         if (LastOutput != null)
             Console.WriteLine(LastOutput);
@@ -81,9 +104,23 @@ public class Game
         Getch();
     }
     
+    public void MakeMove(Move move)
+    {
+       if (!InGame || !Board.Initialized) return; 
+       
+       Board.ApplyMove(move);
+    }
+
     private void Clear() => Console.Clear();
 
-    private void DrawBoard() => Console.WriteLine(board + "\n");
+    public void DrawBoard()
+    {
+        if (InGame && Board.Initialized)
+            Console.WriteLine(Board + "\n");
+    }
+
+    public string ColorStr(PieceColor color)
+        => color == PieceColor.White ? "White" : "Black";
 
     private void Getch()
     {
