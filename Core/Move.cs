@@ -2,6 +2,8 @@ using ChessEngine.Core.Pieces;
 
 namespace ChessEngine.Core;
 
+public class UCIParseException(string uci) : ArgumentException($"Failed to parse UCI: '{uci}' is not a valid UCI string");
+
 public enum MoveType
 {
     Normal,
@@ -33,7 +35,7 @@ public readonly record struct Move
     public static Move FromUCI(string uci)
     {
         if (uci.Length < 4 || uci.Length > 5)
-            throw new ArgumentException($"Invalid UCI: {uci}");
+            throw new UCIParseException(uci);
 
         var fromStr = uci[..2];
         var toStr = uci[2..];
@@ -49,11 +51,11 @@ public readonly record struct Move
         var to = Position.FromUCI(toStr);
 
         if (from is null || to is null)
-            throw new ArgumentException($"Invalid UCI: {uci}");
+            throw new UCIParseException(uci);
         
         var promotionType = Piece.FromPromotionLetter(promotionStr ?? "");
         if (promotionType is null && promotionStr is not null)
-            throw new ArgumentException($"Invalid UCI: {uci}");
+            throw new UCIParseException(uci);
 
         return new Move()
         {

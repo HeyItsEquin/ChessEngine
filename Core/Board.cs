@@ -6,6 +6,8 @@ public class Board
 {
     private Piece?[] field = new Piece[64];
     
+    private string? lastInvalidReason;
+    
     public PieceColor SideToMove { get; set; } = PieceColor.White;
     public Position? EnPassantTarget { get; set; }
     public bool WhiteKingSideCastle { get; set; } = true;
@@ -51,11 +53,31 @@ public class Board
     public Move? FindLegalMove(Move m, PieceColor forWhom)
     {
         var uci = m.UCI();
+        Move? equal = null;
         foreach (var legal in MoveGeneration.GenerateLegalMoves(this, forWhom))
             if (legal.UCI() == uci)
-                return legal;
+                equal = legal;
+        if (equal is not null)
+            return equal;
+        else
+            lastInvalidReason = WhyInvalid(m,forWhom);
         return null;
     }
+
+    private string? WhyInvalid(Move m, PieceColor forWhom)
+    {
+        var legal = MoveGeneration.GenerateLegalMoves(this, forWhom);
+        
+        // Check if usr just forgot to declare a promotion
+        var mUci = m.UCI();
+        var exists = legal.Any((move) => mUci.StartsWith(move.UCI()[..4], StringComparison.OrdinalIgnoreCase));
+        if (exists)
+            return $"[{mUci}]: Pawn moved to end rank without declaring a promotion (did you mean to add a q?)";
+
+        return null;
+    }
+
+    public string? GetLastInvalidReason() => lastInvalidReason;
 
     public void ApplyMove(Move m)
     {
@@ -105,6 +127,19 @@ public class Board
         SideToMove = SideToMove == PieceColor.White ? PieceColor.Black : PieceColor.White;
     }
     
+    public void ApplyMoveUCI(string uci)
+    {
+        Move m;
+        
+        try
+        {
+            m = Move.FromUCI(uci);
+        } catch (UCIParseException e) { throw e; }
+
+        var legal = FindLegalMove(m, SideToMove) ?? throw new UCIParseException(uci);
+        ApplyMove(legal);
+    }
+
     private void ClearCastleRight(PieceColor color, Position square)
     {
         if (color == PieceColor.White)

@@ -77,7 +77,10 @@ public class Prompt
         {
             if (part.Length == 0) continue;
 
-            yield return (part, Color.White);
+            if (GetArgType(part) == ArgType.Number)
+                yield return (part, Color.LightBlue);
+            else
+                yield return (part, Color.White);
         }
     }
     
