@@ -7,10 +7,11 @@ Stockfish can't even play lower than 1500. So I decided that I would just make m
   - For the app to work properly, it has to be run in a terminal emulator that supports 16-bit true color (this is PowerShell on Win10, Windows Terminal on Win11, or basically any terminal emulator on Linux)
 
 ## How To Play
-Download and unzip the latest release and run the executable (`ChessEngine` on Linux, or `ChessEngine.exe` on Windows)
-You will enter into a CLI environment with a game started. Type `move xXxX` to make a move for the current color (Moves are made in UCI notation, so that is starting square + end square + a promotion letter if promoting.
-For example: `move e2e4` or `move e7e8q` (to promote to a queen)
-You can type `quit`, `e`, `exit`, or `q` to exit the application at any time
+Download and unzip the latest release and run the executable (`ChessEngine` on Linux, or `ChessEngine.exe` on Windows) <br>
+You will enter into a CLI environment with a game started. Type `move xXxX` to make a move for the current color (Moves are made in UCI notation, so that is starting square + end square + a promotion letter if promoting. <br>
+For example: `move e2e4` or `move e7e8q` (to promote to a queen) <br>
+
+You can type `quit`, `e`, `exit`, or `q` to exit the application at any time <br>
 
 ## Building from source
 ```
