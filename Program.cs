@@ -4,6 +4,6 @@ public class Program
 {
     public static void Main(string[] args)
     {
-        new Repl().Start();
+        new GameRepl().Start();
     }
 }

@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+using ChessEngine.Cli.Core;
 using ChessEngine.Core;
 
 namespace ChessEngine.Cli;

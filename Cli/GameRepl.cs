@@ -1,5 +1,5 @@
-using System.Collections;
 using System.Drawing;
+using ChessEngine.Cli.Core;
 using ChessEngine.Core;
 using Pastel;
 
@@ -11,7 +11,7 @@ public enum ConsoleOutputType
     Error
 }
 
-public class Repl
+public class GameRepl
 {
     private Game Game = new();
 

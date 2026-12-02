@@ -1,9 +1,8 @@
 using System.Drawing;
 using Pastel;
-using ChessEngine.Core.Utils;
 using System.Text.RegularExpressions;
 
-namespace ChessEngine.Cli;
+namespace ChessEngine.Cli.Core;
 
 public class Prompt
 {
