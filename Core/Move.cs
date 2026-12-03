@@ -66,6 +66,19 @@ public readonly record struct Move
         };
     }
     
+    public static bool IsUCI(string uci)
+    {
+        try
+        {
+            var _ = FromUCI(uci);
+            return true;
+        }
+        catch (UCIParseException)
+        {
+            return false;
+        }
+    }
+
     // Should Move own this? Probably not, but nothing else needs it so... 
     private static string PromotionLetter(PieceType t) => t switch
     {

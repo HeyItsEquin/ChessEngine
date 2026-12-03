@@ -1,7 +1,4 @@
-using System.Drawing;
 using ChessEngine.Core.Pieces;
-using ChessEngine.Cli.Core;
-using Pastel;
 
 namespace ChessEngine.Core;
 
@@ -25,6 +22,13 @@ public class Game
         CurrentColor = PieceColor.White;
         InGame = true;
     }
+    
+    public void StartBot(PieceColor botColor)
+    {
+        
+    }
+
+    public void EndGame() => InGame = false;
     
     public bool IsCheckmate()
     {

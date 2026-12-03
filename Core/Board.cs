@@ -137,7 +137,7 @@ public class Board
         try
         {
             m = Move.FromUCI(uci);
-        } catch (UCIParseException e) { throw e; }
+        } catch (UCIParseException) { throw; }
 
         var legal = FindLegalMove(m, SideToMove) ?? throw new UCIParseException(uci);
         ApplyMove(legal);

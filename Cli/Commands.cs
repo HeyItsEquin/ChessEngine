@@ -1,5 +1,6 @@
 using ChessEngine.Cli.Core;
 using ChessEngine.Core;
+using ChessEngine.Core.Pieces;
 
 namespace ChessEngine.Cli;
 
@@ -9,8 +10,21 @@ public class QuitCommand : Command
     {
         AddAliases("q","exit","e","x");
         AddOverload(0,Quit);
+        AddOverload(1,QuitGame);
     }
     
+    private CommandResult QuitGame(CommandContext context)
+    {
+        if (context.Arguments[0].ToLowerInvariant() != "game")
+            return CommandResult.Failure("Argument 1 must be 'game'");
+
+        if (!context.Game.InGame)
+            return CommandResult.Failure("There is no running game");
+        
+        context.Game.EndGame();
+        return CommandResult.Success();
+    }
+
     private CommandResult Quit(CommandContext context)
         => CommandResult.ShouldExit;
 }
@@ -46,12 +60,49 @@ public class MoveCommand : Command
     }
 }
 
+public class StartCommand : Command
+{
+    public StartCommand() : base("start")
+    {
+        AddAliases("s");
+        AddOverload(0,StartGameTwoPlayer); 
+        AddOverload(2,StartGameBot);
+    }
+    
+    private CommandResult StartGameTwoPlayer(CommandContext context)
+    {
+        if (context.Game.InGame)
+            return CommandResult.Failure("There is already a running game");
+        
+        context.Game.StartDeferred();
+        return CommandResult.Success();
+    }
+
+    private CommandResult StartGameBot(CommandContext context)
+    {
+        if (context.Game.InGame)
+            return CommandResult.Failure("There is already a running game");
+
+        if (context.Arguments[0].ToLowerInvariant() != "bot")
+            return CommandResult.Failure("Argument 1 must be 'bot'");
+
+        var color = context.Arguments[1].ToLowerInvariant();
+        if (color != "white" && color != "black")
+            return CommandResult.Failure("Argument 2 must be either 'white' or 'black'");
+        
+        var botColor = color == "white" ? PieceColor.White : PieceColor.Black;
+        context.Game.StartBot(botColor);
+        return CommandResult.Success();
+    }
+}
+
 public static class CommandRegistry
 {
     public static List<Command> CommandList { get; } =
     [
         new QuitCommand(),
-        new MoveCommand()
+        new MoveCommand(),
+        new StartCommand(),
     ];
     
     public static bool TryGetCommand(string command, out Command? c)
