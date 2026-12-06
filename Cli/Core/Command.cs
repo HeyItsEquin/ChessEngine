@@ -31,6 +31,8 @@ public class Command
     public List<string> Aliases { get; } = [];
     
     public Dictionary<int,Func<CommandContext,CommandResult>> Overloads = [];
+    
+    public Func<CommandContext,CommandResult>? DefaultOverload;
 
     public Command(string name)
     {
@@ -63,4 +65,7 @@ public class Command
         
         Overloads[numArgs] = fn;
     }
+    
+    public void AddDefaultOverload(Func<CommandContext,CommandResult> fn)
+        => DefaultOverload = fn;
 }

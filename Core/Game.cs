@@ -46,6 +46,9 @@ public class Game
        Board.ApplyMove(move);
     }
 
+    public void UseBoard(Board b)
+        => Board = b;
+
     public void DrawBoard()
     {
         if (InGame && Board.Initialized)

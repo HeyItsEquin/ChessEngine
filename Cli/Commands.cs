@@ -96,6 +96,32 @@ public class StartCommand : Command
     }
 }
 
+public class FenCommand : Command
+{
+    public FenCommand() : base("fen")
+    {
+        AddAliases("usefen");
+        AddOverload(6,UseFen);
+    }
+
+    private CommandResult UseFen(CommandContext context)
+    {
+        if (!context.Game.InGame)
+            context.Game.StartDeferred();
+        
+        try
+        {
+            var board = FEN.Parse(string.Join(' ', context.Arguments));
+            context.Game.UseBoard(board);
+            return CommandResult.Success();
+        }
+        catch (FenParseException e)
+        {
+            return CommandResult.Failure($"{e.GetType().FullName}: {e.Message}");
+        }
+    }
+}
+
 public static class CommandRegistry
 {
     public static List<Command> CommandList { get; } =
@@ -103,6 +129,7 @@ public static class CommandRegistry
         new QuitCommand(),
         new MoveCommand(),
         new StartCommand(),
+        new FenCommand()
     ];
     
     public static bool TryGetCommand(string command, out Command? c)
