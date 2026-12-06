@@ -34,4 +34,6 @@ public readonly record struct Position(int x, int y)
         
         return new(file+1,rank);
     }
+    
+    public bool IsLightSquare() => (x+y)%2!=0;
 }

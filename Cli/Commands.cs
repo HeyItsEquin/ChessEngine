@@ -52,7 +52,7 @@ public class MoveCommand : Command
         if (!context.Game.InGame || !context.Game.Board.Initialized)
             return CommandResult.Failure("You are not currently in a game");
 
-        var res = context.Game.Board.TryApplyMove(move,out var failReason);
+        var res = context.Game.TryMakeMove(move,out var failReason);
         if (!res)
             return CommandResult.Failure(failReason ?? "");
 

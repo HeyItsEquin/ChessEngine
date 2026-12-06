@@ -185,6 +185,17 @@ public class Board
         }
     }
 
+    public IEnumerable<Position> PiecesRemaining(PieceColor color)
+    {
+        for (int y = 1; y <= 8; y++)
+        for (int x = 1; x <= 8; x++)
+        {
+            var pos = new Position(x,y);
+            if (PieceAt(pos) is Piece p && p.Color == color)
+                yield return pos;
+        }
+    }
+
     public Piece? PieceAt(Position p) => p.IsOnBoard ? field[p.ToIndex()] : null;
     public void SetPieceAt(Position p, Piece? piece)
     {

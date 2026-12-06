@@ -103,6 +103,7 @@ public static class FEN
         var castleRights = GetCastleRights(state.Castling);
         Board b = new()
         {
+            SideToMove = state.SideToMove == "w" ? PieceColor.White : PieceColor.Black,
             HalfMoves = halfMoves,
             Moves = fullMoves,
             EnPassantTarget = Position.FromUCI(state.EnPassant),
