@@ -53,7 +53,7 @@ public readonly record struct Move
         if (from is null || to is null)
             throw new UCIParseException(uci);
         
-        var promotionType = Piece.FromPromotionLetter(promotionStr ?? "");
+        var promotionType = Piece.TypeFromPromotionLetter(promotionStr ?? "");
         if (promotionType is null && promotionStr is not null)
             throw new UCIParseException(uci);
 

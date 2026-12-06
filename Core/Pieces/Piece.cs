@@ -12,18 +12,28 @@ public abstract class Piece
     
     public Piece(PieceColor c) => Color = c;
     
-    public static PieceType? FromIndicator(string indicator) => indicator.ToLowerInvariant() switch
+    public static Piece? FromIndicator(string indicator) => indicator switch
     {
-        "p" => PieceType.Pawn,
-        "n" => PieceType.Knight,
-        "b" => PieceType.Bishop,
-        "r" => PieceType.Rook,
-        "q" => PieceType.Queen,
-        "k" => PieceType.King,
+        "P" => new Pawn(PieceColor.White),
+        "N" => new Knight(PieceColor.White),
+        "B" => new Bishop(PieceColor.White),
+        "R" => new Rook(PieceColor.White),
+        "Q" => new Queen(PieceColor.White),
+        "K" => new King(PieceColor.White),
+
+        "p" => new Pawn(PieceColor.Black),
+        "n" => new Knight(PieceColor.Black),
+        "b" => new Bishop(PieceColor.Black),
+        "r" => new Rook(PieceColor.Black),
+        "q" => new Queen(PieceColor.Black),
+        "k" => new King(PieceColor.Black),
         _ => null
     };
 
-    public static PieceType? FromPromotionLetter(string s) => s switch
+    public static PieceType? TypeFromIndicator(string indicator)
+        => FromIndicator(indicator)?.Type;
+
+    public static PieceType? TypeFromPromotionLetter(string s) => s switch
     {
         "q" => PieceType.Queen,
         "r" => PieceType.Rook,

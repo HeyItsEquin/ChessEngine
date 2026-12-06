@@ -8,14 +8,17 @@ public class Board
     
     private string? lastInvalidReason;
     
-    public PieceColor SideToMove { get; set; } = PieceColor.White;
+    public PieceColor SideToMove { get; internal set; } = PieceColor.White;
     public Position? EnPassantTarget { get; set; }
     public bool WhiteKingSideCastle { get; set; } = true;
     public bool WhiteQueenSideCastle { get; set; } = true;
     public bool BlackKingSideCastle { get; set; } = true;
     public bool BlackQueenSideCastle { get; set; } = true;
     
-    public bool Initialized { get; private set; } = false;
+    public int HalfMoves { get; internal set; } = 0;
+    public int Moves { get; internal set; } = 1;
+    
+    public bool Initialized { get; internal set; } = false;
 
     public override string ToString()
     {
@@ -39,19 +42,25 @@ public class Board
 
     public void InitBoard()
     {
-        field = [
-            new Rook(PieceColor.White),new Knight(PieceColor.White),new Bishop(PieceColor.White),new Queen(PieceColor.White),new King(PieceColor.White),new Bishop(PieceColor.White),new Knight(PieceColor.White),new Rook(PieceColor.White),
-            new Pawn(PieceColor.White),new Pawn(PieceColor.White),new Pawn(PieceColor.White),new Pawn(PieceColor.White),new Pawn(PieceColor.White),new Pawn(PieceColor.White),new Pawn(PieceColor.White),new Pawn(PieceColor.White),
-            null,null,null,null,null,null,null,null,
-            null,null,null,null,null,null,null,null,
-            null,null,null,null,null,null,null,null,
-            null,null,null,null,null,null,null,null,
-            new Pawn(PieceColor.Black),new Pawn(PieceColor.Black),new Pawn(PieceColor.Black),new Pawn(PieceColor.Black),new Pawn(PieceColor.Black),new Pawn(PieceColor.Black),new Pawn(PieceColor.Black),new Pawn(PieceColor.Black),
-            new Rook(PieceColor.Black),new Knight(PieceColor.Black),new Bishop(PieceColor.Black),new Queen(PieceColor.Black),new King(PieceColor.Black),new Bishop(PieceColor.Black),new Knight(PieceColor.Black),new Rook(PieceColor.Black)
-        ];
+        var b = FEN.Parse("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
+        field = b.field;
+        SideToMove = b.SideToMove;
+        EnPassantTarget = b.EnPassantTarget;
+        WhiteKingSideCastle = b.WhiteKingSideCastle;
+        WhiteQueenSideCastle = b.WhiteQueenSideCastle;
+        BlackKingSideCastle = b.BlackKingSideCastle;
+        BlackQueenSideCastle = b.BlackQueenSideCastle;
+        HalfMoves = b.HalfMoves;
+        Moves = b.Moves;
         Initialized = true;
     }
     
+    internal void SetField(Piece?[] field)
+    {
+        if (field.Length != 64) return;
+        this.field = field;
+    }
+
     // Roughly "equal", same move, different data :P
     public Move? FindLegalMove(Move m, PieceColor forWhom)
     {
@@ -84,6 +93,10 @@ public class Board
 
     public void ApplyMove(Move m)
     {
+        HalfMoves++;
+        if (m.IsCapture || m.Piece?.Type == PieceType.Pawn)
+            HalfMoves = 0;
+
         if (m.CaptureSquare is Position cs && m.Captured is not null)
             SetPieceAt(cs, null);
 
@@ -127,6 +140,8 @@ public class Board
         if (m.Piece is Rook r) ClearCastleRight(r.Color, m.From);
         if (m.Captured is Rook captured && m.CaptureSquare is Position cap) ClearCastleRight(captured.Color, cap);
 
+        if (SideToMove == PieceColor.Black)
+            Moves++;
         SideToMove = SideToMove == PieceColor.White ? PieceColor.Black : PieceColor.White;
     }
     
@@ -196,7 +211,10 @@ public class Board
             WhiteKingSideCastle = WhiteKingSideCastle,
             WhiteQueenSideCastle = WhiteQueenSideCastle,
             BlackKingSideCastle = BlackKingSideCastle,
-            BlackQueenSideCastle = BlackQueenSideCastle
+            BlackQueenSideCastle = BlackQueenSideCastle,
+            Initialized = Initialized,
+            HalfMoves = HalfMoves,
+            Moves = Moves
         };
     }
 
@@ -210,4 +228,14 @@ public class Board
         PieceType.King => new King(c),
         _ => throw new ArgumentOutOfRangeException(nameof(t))
     };
+    
+    public IEnumerable<Piece?> GetRank(int rank)
+    {
+        if (!new Position(1,rank).IsOnBoard) yield break;
+        for (var x = 1; x <= 8; x++)
+        {
+            var pos = new Position(x,rank);
+            yield return PieceAt(pos);
+        }
+    }
 }

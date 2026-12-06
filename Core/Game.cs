@@ -13,13 +13,12 @@ public class Game
     public Board Board { get; private set; } = new();
     public bool InGame { get; private set; } = false;
 
-    public PieceColor CurrentColor { get; set; } = PieceColor.White;
+    public PieceColor CurrentColor => Board.SideToMove;
 
     public void StartDeferred()
     {
         Board = new Board();
         Board.InitBoard();
-        CurrentColor = PieceColor.White;
         InGame = true;
     }
     
@@ -53,6 +52,6 @@ public class Game
             Console.WriteLine(Board + "\n");
     }
 
-    public string ColorStr(PieceColor color)
+    public static string ColorStr(PieceColor color)
         => color == PieceColor.White ? "White" : "Black";
 }

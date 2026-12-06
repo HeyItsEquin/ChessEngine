@@ -79,7 +79,7 @@ public class ChessRepl : Repl
 
     protected override string Prompt()
     {
-        var promptStr = game.InGame ? $"[{game.ColorStr(game.CurrentColor)}] > " : "> ";
+        var promptStr = game.InGame ? $"[{Game.ColorStr(game.CurrentColor)}] > " : "> ";
         return new Prompt(promptStr).GetInput();
     }
 }
