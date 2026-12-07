@@ -2,20 +2,14 @@ using ChessEngine.Core.Pieces;
 
 namespace ChessEngine.Core;
 
-public enum LogLevel
+internal class Game
 {
-    Info,
-    Error
-}
-
-public class Game
-{
-    public Board Board { get; private set; } = new();
+    internal Board Board { get; private set; } = new();
     public bool InGame { get; private set; } = false;
 
     public PieceColor CurrentColor => Board.SideToMove;
     
-    public Dictionary<string,int> SeenBoards { get; private set; } = [];
+    internal Dictionary<string,int> SeenBoards { get; private set; } = [];
 
     public void StartDeferred()
     {
@@ -65,7 +59,7 @@ public class Game
             SeenBoards[currentState] = 1;
     }
 
-    public void UseBoard(Board b)
+    internal void UseBoard(Board b)
     {
         Board = b;
         SeenBoards = [];

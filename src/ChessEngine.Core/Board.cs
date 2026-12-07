@@ -2,7 +2,7 @@ using ChessEngine.Core.Pieces;
 
 namespace ChessEngine.Core;
 
-public class Board
+internal class Board
 {
     private Piece?[] field = new Piece[64];
     
@@ -91,8 +91,23 @@ public class Board
 
     public string? GetLastInvalidReason() => lastInvalidReason;
 
-    public void ApplyMove(Move m)
+    private Move? ResolveForApply(Move m)
     {
+        if (m.Piece is not null) return m;
+
+        var legal = MoveGeneration.GenerateLegalMoves(this,SideToMove);
+        foreach (var lm in legal)
+            if (lm.UCI() == m.UCI()) return lm;
+        return null;
+    }
+
+    internal void ApplyMove(Move m)
+    {
+        var resolved = ResolveForApply(m);
+        if (resolved is null)
+            throw new InvalidOperationException($"Cannot apply move '{m.UCI()}': it is not a legal move for {SideToMove}");
+        m = resolved.Value;
+
         HalfMoves++;
         if (m.IsCapture || m.Piece?.Type == PieceType.Pawn)
             HalfMoves = 0;

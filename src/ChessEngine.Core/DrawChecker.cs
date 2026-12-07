@@ -2,7 +2,7 @@ using ChessEngine.Core.Pieces;
 
 namespace ChessEngine.Core;
 
-public enum DrawType
+internal enum DrawType
 {
     None,
     Stalemate,
@@ -12,7 +12,7 @@ public enum DrawType
     FiftyMoveRule,
     SeventyFiveMoveRule
 }
-public static class DrawChecker
+internal static class DrawChecker
 {
     public static DrawType IsDraw(Game g)
     {

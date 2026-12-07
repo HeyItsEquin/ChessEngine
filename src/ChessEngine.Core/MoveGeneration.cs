@@ -2,7 +2,7 @@ using ChessEngine.Core.Pieces;
 
 namespace ChessEngine.Core;
 
-public class MoveGeneration
+internal class MoveGeneration
 {
     public static readonly (int dx, int dy)[] SliderStraightOffsets = [ (-1,0),(1,0),(0,1),(0,-1) ];
     public static readonly (int dx, int dy)[] SliderDiagonalOffsets = [ (-1,1),(1,1),(1,-1),(-1,-1) ];
