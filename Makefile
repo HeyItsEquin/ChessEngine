@@ -1,4 +1,7 @@
-default:
+run:
+	dotnet run --project src/ChessEngine.App
+
+publish:
 	rm -rf publish/linux-x64
 	rm -rf publish/win-x64
 
