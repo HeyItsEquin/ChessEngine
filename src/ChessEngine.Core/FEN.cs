@@ -14,7 +14,7 @@ internal readonly record struct FenState(
 
 public class FenParseException(string msg = "") : Exception(msg) { }
 
-public static class FEN
+internal static class FEN
 {
     public static string GetRank(int rank, Board b)
     {

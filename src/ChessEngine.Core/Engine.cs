@@ -66,6 +66,6 @@ public sealed class Engine
     public Piece? PieceAt(Position p) => _game.Board.PieceAt(p);
     public IReadOnlyList<Piece?> GetRank(int rank) => _game.Board.GetRank(rank).ToList();
     
-    public event Action<Move>? MoveApplied;
-    public event Action<GameStatus>? GameEnded;
+    // public event Action<Move>? MoveApplied;
+    // public event Action<GameStatus>? GameEnded;
 }
