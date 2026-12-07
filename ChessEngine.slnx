@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ChessEngine.App/ChessEngine.App.csproj" />
+    <Project Path="src/ChessEngine.Bot/ChessEngine.Bot.csproj" />
+    <Project Path="src/ChessEngine.Cli/ChessEngine.Cli.csproj" />
+    <Project Path="src/ChessEngine.Core/ChessEngine.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ChessEngine.Tests/ChessEngine.Tests.csproj" />
+  </Folder>
+</Solution>

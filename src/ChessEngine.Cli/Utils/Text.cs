@@ -1,7 +1,7 @@
 using System.Drawing;
 using Pastel;
 
-namespace ChessEngine.Core.Utils;
+namespace ChessEngine.Cli.Utils;
 
 public enum SemanticColor
 {

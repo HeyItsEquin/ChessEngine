@@ -1,4 +1,4 @@
-namespace ChessEngine.Cli.Core;
+namespace ChessEngine.Cli.Infrastructure;
 
 public class Repl
 {

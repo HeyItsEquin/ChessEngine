@@ -2,7 +2,7 @@ using System.Drawing;
 using Pastel;
 using System.Text.RegularExpressions;
 
-namespace ChessEngine.Cli.Core;
+namespace ChessEngine.Cli.Infrastructure;
 
 public class Prompt
 {
