@@ -1,3 +1,5 @@
+using ChessEngine.Core;
+
 namespace ChessEngine.Cli.Infrastructure;
 
 public enum ResultType
