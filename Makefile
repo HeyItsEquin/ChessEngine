@@ -10,3 +10,9 @@ publish:
 
 	zip -r publish/linux-x64.zip publish/linux-x64/
 	zip -r publish/win-x64.zip publish/win-x64/
+	
+library:
+	rm -rf publish/core
+	mkdir -p publish/core
+	dotnet build src/ChessEngine.Core/ChessEngine.Core.csproj -c Release -p:DebugType=None -p:DebugSymbols=false
+	cp src/ChessEngine.Core/bin/Release/netstandard2.1/ChessEngine.Core.dll publish/core/

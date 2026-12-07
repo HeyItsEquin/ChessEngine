@@ -190,8 +190,8 @@ public static class FEN
         if (ranks.Length != 8)
             return false;
 
-        var whiteKings = Regex.Count(placement, "K");
-        var blackKings = Regex.Count(placement, "k");
+        var whiteKings = Regex.Matches(placement, "K").Count;
+        var blackKings = Regex.Matches(placement, "k").Count;
 
         if (whiteKings != 1 || blackKings != 1) return false;
 
