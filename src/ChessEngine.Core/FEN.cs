@@ -14,15 +14,15 @@ internal readonly record struct FenState(
 
 public class FenParseException(string msg = "") : Exception(msg) { }
 
-internal static class FEN
+public static class FEN
 {
-    public static string GetRank(int rank, Board b)
+    internal static string GetRank(int rank, Board b)
     {
         var str = "";
         int currentRun = 0;
         foreach (var piece in b.GetRank(rank))
         {
-            if (piece is null) currentRun++;
+            if (piece.IsNone) currentRun++;
             else
             {
                 if (currentRun > 0)
@@ -38,7 +38,7 @@ internal static class FEN
         return str;
     }
     
-    public static string GetBoardPositions(Board b)
+    internal static string GetBoardPositions(Board b)
     {
         var str = "";
         for (var i = 8; i >= 1; i--)
@@ -48,7 +48,7 @@ internal static class FEN
         return str.TrimEnd('/');
     }
     
-    public static string GetCastlingRights(Board b)
+    internal static string GetCastlingRights(Board b)
     {
         var str = "";
         if (b.WhiteKingSideCastle)
@@ -62,7 +62,10 @@ internal static class FEN
         return str == "" ? "-" : str;
     }
     
-    public static string GetFen(Board b)
+    public static string GetFen(Engine engine)
+        => GetFen(engine.Board);
+
+    internal static string GetFen(Board b)
     {
         var positions = GetBoardPositions(b);
         var toMove = b.SideToMove == PieceColor.White ? "w" : "b";
@@ -73,16 +76,15 @@ internal static class FEN
         return string.Join(' ', positions, toMove, castlingRights, enPassant, halfMoves, fullMoves);
     }
     
-    public static string GetPositionKey(Board b)
+    internal static string GetPositionKey(Board b)
     {
         var positions = GetBoardPositions(b);
         var toMove = b.SideToMove == PieceColor.White ? "w" : "b";
         var castlingRights = GetCastlingRights(b);
-        var enPassant = b.EnPassantTarget?.ToString() ?? "-";
-        return string.Join(' ', positions, toMove, castlingRights, enPassant);
+        return string.Join(' ', positions, toMove, castlingRights);
     }
     
-    public static Board Parse(string fen)
+    internal static Board Parse(string fen)
     {
         var sections = fen.Split(" ", StringSplitOptions.RemoveEmptyEntries);
         if (sections.Length != 6) throw new FenParseException($"FEN String doesn't have correct number of sections (Expected 6, Got {sections.Length})");
@@ -120,7 +122,7 @@ internal static class FEN
         return b;
     }
 
-    public static bool TryParse(string fen, out Board? board)
+    internal static bool TryParse(string fen, out Board? board)
     {
         board = null;
         try
@@ -142,9 +144,9 @@ internal static class FEN
         }
         return rightsList;
     }
-    private static Piece?[] FieldFromPlacement(string placement)
+    private static Piece[] FieldFromPlacement(string placement)
     {
-        var field = new List<Piece?>();
+        var field = new List<Piece>();
 
         var ranks = placement.Split("/", StringSplitOptions.RemoveEmptyEntries);
         for (var ri = ranks.Length-1; ri >= 0; ri--)
@@ -154,7 +156,7 @@ internal static class FEN
                 if (int.TryParse(piece.ToString(), out var emptySpan))
                 {
                     for (var i = 0; i < emptySpan; i++)
-                        field.Add(null);
+                        field.Add(new(PieceType.None,PieceColor.White));
                 }
                 else
                     field.Add(Piece.FromIndicator(piece.ToString()));

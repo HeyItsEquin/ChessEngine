@@ -104,7 +104,7 @@ internal static class DrawChecker
         foreach (var pos in b.PiecesRemaining(c))
         {
             var piece = b.PieceAt(pos);
-            if (piece is null) continue;
+            if (piece.Type == PieceType.None) continue;
 
             if (piece.Type == PieceType.Pawn || piece.Type == PieceType.Rook || piece.Type == PieceType.Queen)
                 facts.HasHeavyMaterial = true;

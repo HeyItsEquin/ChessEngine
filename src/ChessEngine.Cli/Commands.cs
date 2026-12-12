@@ -18,10 +18,10 @@ public class QuitCommand : Command
         if (context.Arguments[0].ToLowerInvariant() != "game")
             return CommandResult.Failure("Argument 1 must be 'game'");
 
-        if (context.Game.Status != GameStatus.Running)
+        if (context.Game is null || context.Game.Status != GameStatus.Running)
             return CommandResult.Failure("There is no running game");
         
-        return CommandResult.Success();
+        return CommandResult.ShouldExitGame;
     }
 
     private CommandResult Quit(CommandContext context)
@@ -48,12 +48,19 @@ public class MoveCommand : Command
             return CommandResult.Failure(e.Message);
         }
         
-        if (context.Game.Status != GameStatus.Running)
+        if (context.Game is not Engine eng || eng.Status == GameStatus.Inactive)
             return CommandResult.Failure("You are not currently in a game");
 
-        var res = context.Game.TryMove(move.From,move.To,out var failReason,move.Promotion);
+        var res = context.Game.TryMove(move, out var failReason);
+        var failReasonStr = failReason switch
+        {
+            MoveError.IllegalMove => "Illegal Move",
+            MoveError.InvalidUci => "Invalid UCI",
+            MoveError.MissingPromotion => "Missing promotion letter (did you mean to add a q?)",
+            _ => ""
+        };
         if (!res)
-            return CommandResult.Failure(failReason ?? "");
+            return CommandResult.Failure(failReasonStr);
 
         return CommandResult.Success();
     }
@@ -70,15 +77,15 @@ public class StartCommand : Command
     
     private CommandResult StartGameTwoPlayer(CommandContext context)
     {
-        if (context.Game.Status == GameStatus.Running)
+        if (context.Game is Engine eng && eng.Status == GameStatus.Running)
             return CommandResult.Failure("There is already a running game");
         
-        return CommandResult.Success();
+        return CommandResult.Success(newEngine: Engine.CreateNewGame());
     }
 
     private CommandResult StartGameBot(CommandContext context)
     {
-        if (context.Game.Status == GameStatus.Running)
+        if (context.Game is Engine eng && eng.Status == GameStatus.Running)
             return CommandResult.Failure("There is already a running game");
 
         if (context.Arguments[0].ToLowerInvariant() != "bot")
@@ -89,8 +96,7 @@ public class StartCommand : Command
             return CommandResult.Failure("Argument 2 must be either 'white' or 'black'");
         
         var botColor = color == "white" ? PieceColor.White : PieceColor.Black;
-        // context.Game.StartBot(botColor);
-        return CommandResult.Success();
+        return CommandResult.Success(newEngine: Engine.CreateNewGame());
     }
 }
 
@@ -107,8 +113,7 @@ public class FenCommand : Command
         try
         {
             var fenStr = string.Join(' ', context.Arguments);
-            context.Game.UseFen(fenStr);
-            return CommandResult.Success();
+            return CommandResult.Success(newEngine: Engine.CreateFromFen(fenStr));
         }
         catch (FenParseException e)
         {

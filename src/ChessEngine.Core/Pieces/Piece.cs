@@ -1,44 +1,48 @@
 namespace ChessEngine.Core.Pieces;
 
 public enum PieceColor { White, Black }
-public enum PieceType { Pawn, Knight, Bishop, Rook, Queen, King }
+public enum PieceType { None, Pawn, Knight, Bishop, Rook, Queen, King }
 
-public abstract class Piece
+public readonly record struct Piece(PieceType Type, PieceColor Color)
 {
-    public abstract string Indicator { get; }
-    public string FenIndicator => Color == PieceColor.White ? Indicator : Indicator.ToLowerInvariant();
-    public abstract PieceType Type { get; }
-    public PieceColor Color { get; }
+    public bool IsNone => Type == PieceType.None;
     
-    public Piece(PieceColor c) => Color = c;
-    
-    public static Piece? FromIndicator(string indicator) => indicator switch
+    public string FenIndicator => Type switch
     {
-        "P" => new Pawn(PieceColor.White),
-        "N" => new Knight(PieceColor.White),
-        "B" => new Bishop(PieceColor.White),
-        "R" => new Rook(PieceColor.White),
-        "Q" => new Queen(PieceColor.White),
-        "K" => new King(PieceColor.White),
+        PieceType.Pawn => Color == PieceColor.White ? "P" : "p",
+        PieceType.Knight => Color == PieceColor.White ? "N" : "n",
+        PieceType.Bishop => Color == PieceColor.White ? "B" : "b",
+        PieceType.Rook => Color == PieceColor.White ? "R" : "r",
+        PieceType.Queen => Color == PieceColor.White ? "Q" : "q",
+        PieceType.King => Color == PieceColor.White ? "K" : "k",
+        _ => "??"
+    };
+    
+    public static Piece FromIndicator(string indicator) => indicator switch
+    {
+        "P" => new(PieceType.Pawn,PieceColor.White),
+        "N" => new(PieceType.Knight,PieceColor.White),
+        "B" => new(PieceType.Bishop,PieceColor.White),
+        "R" => new(PieceType.Rook,PieceColor.White),
+        "Q" => new(PieceType.Queen,PieceColor.White),
+        "K" => new(PieceType.King,PieceColor.White),
 
-        "p" => new Pawn(PieceColor.Black),
-        "n" => new Knight(PieceColor.Black),
-        "b" => new Bishop(PieceColor.Black),
-        "r" => new Rook(PieceColor.Black),
-        "q" => new Queen(PieceColor.Black),
-        "k" => new King(PieceColor.Black),
-        _ => null
+        "p" => new(PieceType.Pawn,PieceColor.Black),
+        "n" => new(PieceType.Knight,PieceColor.Black),
+        "b" => new(PieceType.Bishop,PieceColor.Black),
+        "r" => new(PieceType.Rook,PieceColor.Black),
+        "q" => new(PieceType.Queen,PieceColor.Black),
+        "k" => new(PieceType.King,PieceColor.Black),
+
+        _ => new(PieceType.None,PieceColor.White)
     };
 
-    public static PieceType? TypeFromIndicator(string indicator)
-        => FromIndicator(indicator)?.Type;
-
-    public static PieceType? TypeFromPromotionLetter(string s) => s switch
+    public static PieceType TypeFromPromotionIndicator(string promo) => promo.ToLowerInvariant() switch
     {
         "q" => PieceType.Queen,
         "r" => PieceType.Rook,
         "b" => PieceType.Bishop,
         "n" => PieceType.Knight,
-        _ => null
+        _ => PieceType.None
     };
 }

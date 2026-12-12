@@ -19,11 +19,6 @@ internal class Game
         SeenBoards = [];
         SeenBoards[FEN.GetPositionKey(Board)] = 1;
     }
-    
-    public void StartBot(PieceColor botColor)
-    {
-        
-    }
 
     public void EndGame() => InGame = false;
     
@@ -36,13 +31,13 @@ internal class Game
     {
        if (!InGame || !Board.Initialized) return; 
        
-       Board.ApplyMove(move);
+       Board.TryApplyMove(move, out var _);
        AddSeenBoardState();
     }
     
-    public bool TryMakeMove(Move move, out string? reason)
+    public bool TryMakeMove(Move move, out MoveError reason)
     {
-        reason = null;
+        reason = MoveError.None;
         if (!InGame || !Board.Initialized) return false;
 
         var res = Board.TryApplyMove(move,out reason);

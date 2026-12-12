@@ -4,9 +4,7 @@ namespace ChessEngine.Core;
 
 internal class Board
 {
-    private Piece?[] field = new Piece[64];
-    
-    private string? lastInvalidReason;
+    private Piece[] field = new Piece[64];
     
     public PieceColor SideToMove { get; internal set; } = PieceColor.White;
     public Position? EnPassantTarget { get; set; }
@@ -31,7 +29,7 @@ internal class Board
                 var pos = new Position(x,y);
                 var piece = PieceAt(pos);
 
-                str += piece is null ? "-" : piece.FenIndicator;
+                str += piece.IsNone ? "-" : piece.FenIndicator;
                 str += " ";
             }
             str += "\n";
@@ -55,134 +53,89 @@ internal class Board
         Initialized = true;
     }
     
-    internal void SetField(Piece?[] field)
+    internal void SetField(Piece[] field)
     {
         if (field.Length != 64) return;
         this.field = field;
     }
 
-    // Roughly "equal", same move, different data :P
-    public Move? FindLegalMove(Move m, PieceColor forWhom)
-    {
-        var uci = m.UCI();
-        Move? equal = null;
-        foreach (var legal in MoveGeneration.GenerateLegalMoves(this, forWhom))
-            if (legal.UCI() == uci)
-                equal = legal;
-        if (equal is not null)
-            return equal;
-        else
-            lastInvalidReason = WhyInvalid(m,forWhom);
-        return null;
-    }
-
-    private string? WhyInvalid(Move m, PieceColor forWhom)
+    private MoveError WhyInvalid(Move m, PieceColor forWhom)
     {
         var legal = MoveGeneration.GenerateLegalMoves(this, forWhom);
-        
+
         // Check if usr just forgot to declare a promotion
-        var mUci = m.UCI();
-        var exists = legal.Any((move) => mUci.StartsWith(move.UCI()[..4], StringComparison.OrdinalIgnoreCase));
+        var exists = legal.Any((move) => m.Uci.StartsWith(move.Move.Uci[..4], StringComparison.OrdinalIgnoreCase));
         if (exists)
-            return $"[{mUci}]: Pawn moved to end rank without declaring a promotion (did you mean to add a q?)";
-
-        return null;
+            return MoveError.MissingPromotion;
+        
+        return MoveError.IllegalMove;
     }
 
-    public string? GetLastInvalidReason() => lastInvalidReason;
-
-    private Move? ResolveForApply(Move m)
+    internal void ApplyMove(MoveInfo m)
     {
-        if (m.Piece is not null) return m;
-
-        var legal = MoveGeneration.GenerateLegalMoves(this,SideToMove);
-        foreach (var lm in legal)
-            if (lm.UCI() == m.UCI()) return lm;
-        return null;
-    }
-
-    internal void ApplyMove(Move m)
-    {
-        var resolved = ResolveForApply(m);
-        if (resolved is null)
-            throw new InvalidOperationException($"Cannot apply move '{m.UCI()}': it is not a legal move for {SideToMove}");
-        m = resolved.Value;
-
         HalfMoves++;
-        if (m.IsCapture || m.Piece?.Type == PieceType.Pawn)
+        if (m.CapturedType != PieceType.None || m.PieceType == PieceType.Pawn)
             HalfMoves = 0;
 
-        if (m.CaptureSquare is Position cs && m.Captured is not null)
-            SetPieceAt(cs, null);
+        if (m.CaptureSquare is Position cs && m.CapturedType != PieceType.None)
+            SetPieceAt(cs, new(PieceType.None,PieceColor.White));
 
-        SetPieceAt(m.From, null);
-        SetPieceAt(m.To, m.Piece);
+        SetPieceAt(m.Move.From, new(PieceType.None,PieceColor.White));
+        SetPieceAt(m.Move.To, new(m.PieceType,SideToMove));
 
-        if (m.Type == MoveType.Promotion && m.Promotion is not null)
+        if (m.Type == MoveType.Promotion && m.PromotionType is not null)
         {
-            SetPieceAt(m.To, CreatePiece((PieceType)m.Promotion, m.Piece!.Color));
+            SetPieceAt(m.Move.To, CreatePiece(m.PromotionType.Value, SideToMove));
         }
 
         if (m.Type == MoveType.CastleKingSide)
         {
-            var rook = PieceAt(new Position(8, m.From.y));
-            SetPieceAt(new Position(8, m.From.y), null);
-            SetPieceAt(new Position(6, m.From.y), rook);
+            var rook = PieceAt(new Position(8, m.Move.From.y));
+            SetPieceAt(new Position(8, m.Move.From.y), new(PieceType.None,PieceColor.White));
+            SetPieceAt(new Position(6, m.Move.From.y), rook);
         }
         else if (m.Type == MoveType.CastleQueenSide)
         {
-            var rook = PieceAt(new Position(1, m.From.y));
-            SetPieceAt(new Position(1, m.From.y), null);
-            SetPieceAt(new Position(4, m.From.y), rook);
+            var rook = PieceAt(new Position(1, m.Move.From.y));
+            SetPieceAt(new Position(1, m.Move.From.y), new(PieceType.None,PieceColor.White));
+            SetPieceAt(new Position(4, m.Move.From.y), rook);
         }
         
         EnPassantTarget = m.Type == MoveType.DoublePawnPush
-            ? new Position(m.From.x, (m.From.y + m.To.y)/2) : null;
+            ? new Position(m.Move.From.x, (m.Move.From.y + m.Move.To.y)/2) : null;
         
-        if (m.Piece is King k)
+        if (m.PieceType == PieceType.King)
         {
-            if (k.Color == PieceColor.White)
+            if (SideToMove == PieceColor.White)
             {
                 WhiteKingSideCastle = false;
                 WhiteQueenSideCastle = false;
             }
-            if (k.Color == PieceColor.Black)
+            if (SideToMove == PieceColor.Black)
             {
                 BlackKingSideCastle = false;
                 BlackQueenSideCastle = false;
             }
         }
-        if (m.Piece is Rook r) ClearCastleRight(r.Color, m.From);
-        if (m.Captured is Rook captured && m.CaptureSquare is Position cap) ClearCastleRight(captured.Color, cap);
+        if (m.PieceType == PieceType.Rook) ClearCastleRight(SideToMove, m.Move.From);
+        if (m.CapturedType != PieceType.None && m.CaptureSquare is Position cap) ClearCastleRight(SideToMove, cap);
 
         if (SideToMove == PieceColor.Black)
             Moves++;
         SideToMove = SideToMove == PieceColor.White ? PieceColor.Black : PieceColor.White;
     }
     
-    public void ApplyMoveUCI(string uci)
+    public bool TryApplyMove(Move move, out MoveError failReason)
     {
-        Move m;
-        
-        try
+        var set = MoveResolver.Resolve(this);
+        if (!set.TryGet(move.From,move.To,move.Promotion,out var moveInfo))
         {
-            m = Move.FromUCI(uci);
-        } catch (UCIParseException) { throw; }
-
-        var legal = FindLegalMove(m, SideToMove) ?? throw new UCIParseException(uci);
-        ApplyMove(legal);
-    }
-
-    public bool TryApplyMove(Move move, out string? failReason)
-    {
-        failReason = null;
-        var legal = FindLegalMove(move,SideToMove);
-        if (legal is null)
-        {
-            failReason = lastInvalidReason;
+            failReason = WhyInvalid(move,SideToMove);
             return false;
         }
-        ApplyMove((Move)legal);
+
+        ApplyMove(moveInfo);
+        failReason = MoveError.None;
         return true;
     }
 
@@ -206,23 +159,23 @@ internal class Board
         for (int x = 1; x <= 8; x++)
         {
             var pos = new Position(x,y);
-            if (PieceAt(pos) is Piece p && p.Color == color)
+            if (PieceAt(pos).Type != PieceType.None && PieceAt(pos).Color == color)
                 yield return pos;
         }
     }
 
-    public Piece? PieceAt(Position p) => p.IsOnBoard ? field[p.ToIndex()] : null;
-    public void SetPieceAt(Position p, Piece? piece)
+    public Piece PieceAt(Position p) => p.IsOnBoard ? field[p.ToIndex()] : new(PieceType.None,PieceColor.White);
+    public void SetPieceAt(Position p, Piece piece)
     {
         if (p.IsOnBoard) field[p.ToIndex()] = piece;
     }
 
-    public bool IsEmpty(Position p) => p.IsOnBoard && PieceAt(p) is null;
+    public bool IsEmpty(Position p) => p.IsOnBoard && PieceAt(p).IsNone;
 
     public Position? FindKing(PieceColor c)
     {
         for (int i = 0; i < 64; i++)
-            if (field[i] is King k && k.Color == c)
+            if (field[i].Type == PieceType.King && field[i].Color == c)
                 return Position.FromIndex(i);
         return null;
     }
@@ -231,7 +184,7 @@ internal class Board
     {
         return new Board
         {
-            field = (Piece?[])field.Clone(),
+            field = (Piece[])field.Clone(),
             SideToMove = SideToMove,
             EnPassantTarget = EnPassantTarget,
             WhiteKingSideCastle = WhiteKingSideCastle,
@@ -244,18 +197,10 @@ internal class Board
         };
     }
 
-    private static Piece CreatePiece(PieceType t, PieceColor c) => t switch
-    {
-        PieceType.Pawn => new Pawn(c),
-        PieceType.Knight => new Knight(c),
-        PieceType.Bishop => new Bishop(c),
-        PieceType.Rook => new Rook(c),
-        PieceType.Queen => new Queen(c),
-        PieceType.King => new King(c),
-        _ => throw new ArgumentOutOfRangeException(nameof(t))
-    };
+    private static Piece CreatePiece(PieceType t, PieceColor c)
+        => new(t,c);
     
-    public IEnumerable<Piece?> GetRank(int rank)
+    public IEnumerable<Piece> GetRank(int rank)
     {
         if (!new Position(1,rank).IsOnBoard) yield break;
         for (var x = 1; x <= 8; x++)

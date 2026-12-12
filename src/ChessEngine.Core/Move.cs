@@ -4,7 +4,7 @@ namespace ChessEngine.Core;
 
 public class UCIParseException(string uci) : ArgumentException($"Failed to parse UCI: '{uci}' is not a valid UCI string");
 
-public enum MoveError { None, IllegalMove, MissingPromotion, GameNotRunning }
+public enum MoveError { None, IllegalMove, InvalidUci, MissingPromotion, GameNotRunning }
 
 public enum MoveType
 {
@@ -20,19 +20,9 @@ public readonly record struct Move
 {
     public Position From { get; init; }
     public Position To { get; init; }
-    public Piece? Piece { get; init; }
-
-    public Position? CaptureSquare { get; init; }
-    public Piece? Captured { get; init; }
-
-    public MoveType Type { get; init; }
-    public PieceType? Promotion { get; init; }
-
-    public bool IsCapture => Captured is not null;
-
-    public override string ToString() => $"{Piece?.FenIndicator}{From}{To}";
-
-    public string UCI() => $"{From}{To}{(Promotion is PieceType p ? PromotionLetter(p) : "")}";
+    public PieceType Promotion { get; init; }
+    
+    public string Uci => $"{From}{To}{(Promotion != PieceType.None ? PromotionLetter(Promotion) : "")}";
     
     public static Move FromUCI(string uci)
     {
@@ -55,15 +45,14 @@ public readonly record struct Move
         if (from is null || to is null)
             throw new UCIParseException(uci);
         
-        var promotionType = Piece.TypeFromPromotionLetter(promotionStr ?? "");
-        if (promotionType is null && promotionStr is not null)
+        var promotionType = Piece.TypeFromPromotionIndicator(promotionStr ?? "");
+        if (promotionType == PieceType.None && promotionStr is not null)
             throw new UCIParseException(uci);
 
         return new Move()
         {
             From = (Position)from,
             To = (Position)to,
-            Type = promotionType is null ? MoveType.Normal : MoveType.Promotion,
             Promotion = promotionType
         };
     }
@@ -90,4 +79,19 @@ public readonly record struct Move
         PieceType.Knight => "n",
         _ => throw new ArgumentOutOfRangeException(nameof(t))
     };
+}
+
+public readonly record struct MoveInfo
+{
+    public Move Move { get; init; }
+    public Position From => Move.From;
+    public Position To => Move.To;
+
+    public PieceType PieceType { get; init; }
+    public MoveType Type { get; init; }
+    public PieceType CapturedType { get; init; }
+    public Position? CaptureSquare { get; init; }
+    public PieceType? PromotionType { get; init; }
+    public bool GivesCheck { get; init; }
+    public bool IsCheckmate { get; init; }
 }

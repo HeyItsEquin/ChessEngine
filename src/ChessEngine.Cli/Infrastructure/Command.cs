@@ -6,24 +6,27 @@ public enum ResultType
 {
     Success,
     Failure,
-    ShouldExit
+    ShouldExit,
+    ShouldExitGame
 }
 
-public readonly record struct CommandResult(ResultType Result, string Message)
+public readonly record struct CommandResult(ResultType Result, string Message, Engine? NewEngine)
 {
-    public static CommandResult ShouldExit { get => new(ResultType.ShouldExit,string.Empty); }
+    public static CommandResult ShouldExit { get => new(ResultType.ShouldExit,string.Empty,null); }
+    
+    public static CommandResult ShouldExitGame { get => new(ResultType.ShouldExitGame,string.Empty,null); }
 
-    public static CommandResult Success(string output = "")
-        => new(ResultType.Success, output);
+    public static CommandResult Success(string output = "", Engine? newEngine = null)
+        => new(ResultType.Success, output, newEngine);
     
     public static CommandResult Failure(string reason = "")
-        => new(ResultType.Failure,reason);
+        => new(ResultType.Failure,reason, null);
 }
-internal readonly record struct CommandInvocationContext(string Verb, List<string> Arguments, Engine Game)
+internal readonly record struct CommandInvocationContext(string Verb, List<string> Arguments, Engine? Game)
 {
     public int Argc => Arguments.Count;
 }
-internal readonly record struct CommandContext(List<string> Arguments, Engine Game);
+internal readonly record struct CommandContext(List<string> Arguments, Engine? Game);
 
 public class Command
 {
@@ -49,7 +52,7 @@ public class Command
             return Overloads[ctx.Argc].Invoke(new() { Arguments = ctx.Arguments, Game = ctx.Game });
     }
 
-    internal CommandResult Invoke(string verb, List<string> arguments, Engine game)
+    internal CommandResult Invoke(string verb, List<string> arguments, Engine? game)
         => Invoke(new() { Verb = verb, Arguments = arguments, Game = game });
 
     public bool IsInvokedBy(string verb)
