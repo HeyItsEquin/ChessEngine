@@ -1,17 +1,22 @@
 using ChessEngine.Cli.Infrastructure;
 using ChessEngine.Core;
 using ChessEngine.Cli.Utils;
+using ChessEngine.Core.Pieces;
+using Pastel;
 
 namespace ChessEngine.Cli;
 
 public class ChessRepl : Repl
 {
-    private Game game = new();
+    private Engine? game;
     
     private bool manualQuit = false;
     
     private bool threefoldDrawDeclined = false;
     private bool fiftyMoveDrawDeclined = false;
+
+    public ChessRepl()
+        => game = Engine.CreateNewGame();
 
     protected override void OnQuit()
     {
@@ -20,34 +25,41 @@ public class ChessRepl : Repl
 
     protected override void OnRun()
     {
-        if (game.InGame)
+        if (game is null)
+            return;
+
+        if (game.Status != GameStatus.Inactive)
         {
-            if (game.IsCheckmate())
-            {
+            if (game.Status == GameStatus.Checkmate)
                 WriteLine("Checkmate!");
-                game.EndGame();
-            }
             
-            var drawResult = DrawChecker.IsDraw(game);
-            if (drawResult == DrawType.FiftyMoveRule || drawResult == DrawType.ThreefoldRepitition)
+            if (game.Status == GameStatus.Draw)
             {
-                if (GetDrawClaimResult(drawResult))
+                var drawType = game.Outcome switch
                 {
-                    WriteLine($"It's a draw! ({DrawChecker.DrawReason(drawResult)})");
-                    game.EndGame();
-                }
-                else
+                    GameOutcome.Stalemate => "Stalemate",
+                    GameOutcome.InsufficientMaterial => "Insufficient Material",
+                    GameOutcome.ThreefoldRepetition => "Threefold Repetition",
+                    GameOutcome.FivefoldRepetition => "Fivefold Repetition",
+                    GameOutcome.FiftyMoveRule => "Fifty Move Rule",
+                    GameOutcome.SeventyFiveMoveRule => "Seventy-five Move Rule",
+                    _ => "??"
+                };
+                
+                if (game.Outcome == GameOutcome.FiftyMoveRule || game.Outcome == GameOutcome.ThreefoldRepetition)
                 {
-                    if (drawResult == DrawType.ThreefoldRepitition)
-                        threefoldDrawDeclined = true;
-                    if (drawResult == DrawType.FiftyMoveRule)
-                        fiftyMoveDrawDeclined = true;
+                    if (GetDrawClaimResult(game.Outcome))
+                        WriteLine($"It's a draw! ({drawType})");
+                    else
+                    {
+                        if (game.Outcome == GameOutcome.ThreefoldRepetition)
+                            threefoldDrawDeclined = true;
+                        if (game.Outcome == GameOutcome.FiftyMoveRule)
+                            fiftyMoveDrawDeclined = true;
+                    }
                 }
-            }
-            else if (drawResult != DrawType.None)
-            {
-                WriteLine($"It's a draw! ({DrawChecker.DrawReason(drawResult)})");
-                game.EndGame();
+                else if (game.Outcome != GameOutcome.None)
+                    WriteLine($"It's a draw! ({drawType})");
             }
         }
         else
@@ -57,19 +69,19 @@ public class ChessRepl : Repl
         }
     }
 
-    private bool GetDrawClaimResult(DrawType type)
+    private bool GetDrawClaimResult(GameOutcome outcome)
     {
-        if (type == DrawType.ThreefoldRepitition && threefoldDrawDeclined)
+        if (outcome == GameOutcome.ThreefoldRepetition && threefoldDrawDeclined)
             return false;
-        if (type == DrawType.FiftyMoveRule && fiftyMoveDrawDeclined)
+        if (outcome == GameOutcome.FiftyMoveRule && fiftyMoveDrawDeclined)
             return false;
 
-        if (type == DrawType.ThreefoldRepitition)
+        if (outcome == GameOutcome.ThreefoldRepetition)
             Console.WriteLine("The board has reached this same state 3 times before");
-        if (type == DrawType.FiftyMoveRule)
+        if (outcome == GameOutcome.FiftyMoveRule)
             Console.WriteLine("Fifty moves have been played by each side without a capture or pawn movement");
-        Console.Write("Would you like to claim a draw? [y/n] (default: n) > ");
-        
+        Console.WriteLine("Would you like to claim a draw? [y/n] (default: n) > ");
+
         var res = Console.ReadKey();
         Console.Clear();
         PersistentDisplay();
@@ -78,6 +90,9 @@ public class ChessRepl : Repl
 
     protected override void Evaluate(string input)
     {
+        if (game is null)
+            return;
+
         var parts = input.Split(" ", StringSplitOptions.RemoveEmptyEntries);
         if (parts.Length < 1) return;
         
@@ -116,13 +131,32 @@ public class ChessRepl : Repl
 
     protected override void PersistentDisplay()
     {
-        if (game.InGame)
-            game.DrawBoard();
+        if (game is null)
+            return;
+
+        if (game.Status == GameStatus.Running)
+            DrawBoard();
+    }
+    
+    private void DrawBoard()
+    {
+        if (game is null)
+            return;
+
+        for (var y = 8; y >= 1; y--)
+        for (var x = 1; x <= 8; x++)
+        {
+            var pos = new Position(x,y);
+            Console.Write(game.PieceAt(pos)?.FenIndicator ?? "-".Pastel(ConsoleColor.Gray));
+        }
     }
 
     protected override string Prompt()
     {
-        var promptStr = game.InGame ? $"[{Game.ColorStr(game.CurrentColor)}] > " : "> ";
+        if (game is null)
+            return "";
+        var colorStr = game.CurrentColor == PieceColor.White ? "White" : "Black";
+        var promptStr = game.Status == GameStatus.Running ? $"[{colorStr}] > " : "> ";
         return new Prompt(promptStr).GetInput();
     }
 }

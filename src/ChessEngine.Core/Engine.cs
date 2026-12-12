@@ -57,15 +57,21 @@ public sealed class Engine
     public IReadOnlyList<Position> LegalTargets(Position from)
         => LegalMoves.Where(m => m.From == from).Select(m => m.To).ToList();
 
-    public bool TryMove(Position from, Position to, PieceType? promotion, out string? reason)
+    public bool TryMove(Position from, Position to, out string? reason, PieceType? promotion = null)
         => _game.TryMakeMove(new Move { From = from, To = to, Promotion = promotion }, out reason);
     
-    public bool TryMakeMoveUci(string uci, out string? reason)
+    public bool TryMoveUci(string uci, out string? reason)
         => _game.TryMakeMove(Move.FromUCI(uci), out reason);
 
     public Piece? PieceAt(Position p) => _game.Board.PieceAt(p);
     public IReadOnlyList<Piece?> GetRank(int rank) => _game.Board.GetRank(rank).ToList();
+
+    public IEnumerable<(Position Position, Piece? Piece)> GetBoard()
+        => _game.GetBoard();
     
+    public void UseFen(string fen)
+        => _game.UseBoard(FEN.Parse(fen));
+
     // public event Action<Move>? MoveApplied;
     // public event Action<GameStatus>? GameEnded;
 }

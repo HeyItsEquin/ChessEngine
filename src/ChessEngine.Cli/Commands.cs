@@ -18,10 +18,9 @@ public class QuitCommand : Command
         if (context.Arguments[0].ToLowerInvariant() != "game")
             return CommandResult.Failure("Argument 1 must be 'game'");
 
-        if (!context.Game.InGame)
+        if (context.Game.Status != GameStatus.Running)
             return CommandResult.Failure("There is no running game");
         
-        context.Game.EndGame();
         return CommandResult.Success();
     }
 
@@ -49,10 +48,10 @@ public class MoveCommand : Command
             return CommandResult.Failure(e.Message);
         }
         
-        if (!context.Game.InGame || !context.Game.Board.Initialized)
+        if (context.Game.Status != GameStatus.Running)
             return CommandResult.Failure("You are not currently in a game");
 
-        var res = context.Game.TryMakeMove(move,out var failReason);
+        var res = context.Game.TryMove(move.From,move.To,out var failReason,move.Promotion);
         if (!res)
             return CommandResult.Failure(failReason ?? "");
 
@@ -71,16 +70,15 @@ public class StartCommand : Command
     
     private CommandResult StartGameTwoPlayer(CommandContext context)
     {
-        if (context.Game.InGame)
+        if (context.Game.Status == GameStatus.Running)
             return CommandResult.Failure("There is already a running game");
         
-        context.Game.StartDeferred();
         return CommandResult.Success();
     }
 
     private CommandResult StartGameBot(CommandContext context)
     {
-        if (context.Game.InGame)
+        if (context.Game.Status == GameStatus.Running)
             return CommandResult.Failure("There is already a running game");
 
         if (context.Arguments[0].ToLowerInvariant() != "bot")
@@ -91,7 +89,7 @@ public class StartCommand : Command
             return CommandResult.Failure("Argument 2 must be either 'white' or 'black'");
         
         var botColor = color == "white" ? PieceColor.White : PieceColor.Black;
-        context.Game.StartBot(botColor);
+        // context.Game.StartBot(botColor);
         return CommandResult.Success();
     }
 }
@@ -106,13 +104,10 @@ public class FenCommand : Command
 
     private CommandResult UseFen(CommandContext context)
     {
-        if (!context.Game.InGame)
-            context.Game.StartDeferred();
-        
         try
         {
-            var board = FEN.Parse(string.Join(' ', context.Arguments));
-            context.Game.UseBoard(board);
+            var fenStr = string.Join(' ', context.Arguments);
+            context.Game.UseFen(fenStr);
             return CommandResult.Success();
         }
         catch (FenParseException e)

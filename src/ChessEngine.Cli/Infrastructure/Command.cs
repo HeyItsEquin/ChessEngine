@@ -19,27 +19,27 @@ public readonly record struct CommandResult(ResultType Result, string Message)
     public static CommandResult Failure(string reason = "")
         => new(ResultType.Failure,reason);
 }
-public readonly record struct CommandInvocationContext(string Verb, List<string> Arguments, Game Game)
+internal readonly record struct CommandInvocationContext(string Verb, List<string> Arguments, Engine Game)
 {
     public int Argc => Arguments.Count;
 }
-public readonly record struct CommandContext(List<string> Arguments, Game Game);
+internal readonly record struct CommandContext(List<string> Arguments, Engine Game);
 
 public class Command
 {
     public string Name { get; }
     public List<string> Aliases { get; } = [];
     
-    public Dictionary<int,Func<CommandContext,CommandResult>> Overloads = [];
+    internal Dictionary<int,Func<CommandContext,CommandResult>> Overloads = [];
     
-    public Func<CommandContext,CommandResult>? DefaultOverload;
+    internal Func<CommandContext,CommandResult>? DefaultOverload;
 
     public Command(string name)
     {
         Name = name;
     }
 
-    public CommandResult Invoke(CommandInvocationContext ctx)
+    internal CommandResult Invoke(CommandInvocationContext ctx)
     {
         if (Overloads.Count == 0) throw new ArgumentException($"Command '{Name}' contains no overloads");
 
@@ -49,7 +49,7 @@ public class Command
             return Overloads[ctx.Argc].Invoke(new() { Arguments = ctx.Arguments, Game = ctx.Game });
     }
 
-    public CommandResult Invoke(string verb, List<string> arguments, Game game)
+    internal CommandResult Invoke(string verb, List<string> arguments, Engine game)
         => Invoke(new() { Verb = verb, Arguments = arguments, Game = game });
 
     public bool IsInvokedBy(string verb)
@@ -58,7 +58,7 @@ public class Command
     public void AddAliases(params string[] aliases)
         => Aliases.AddRange(aliases);
 
-    public void AddOverload(int numArgs, Func<CommandContext,CommandResult> fn)
+    internal void AddOverload(int numArgs, Func<CommandContext,CommandResult> fn)
     {
         if (Overloads.ContainsKey(numArgs))
             throw new ArgumentException($"An overload already exists for command '{Name}' with argc {numArgs}");
@@ -66,6 +66,6 @@ public class Command
         Overloads[numArgs] = fn;
     }
     
-    public void AddDefaultOverload(Func<CommandContext,CommandResult> fn)
+    internal void AddDefaultOverload(Func<CommandContext,CommandResult> fn)
         => DefaultOverload = fn;
 }

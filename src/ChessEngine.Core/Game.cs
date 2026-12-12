@@ -74,4 +74,14 @@ internal class Game
 
     public static string ColorStr(PieceColor color)
         => color == PieceColor.White ? "White" : "Black";
+    
+    public IEnumerable<(Position Position, Piece? Piece)> GetBoard()
+    {
+        for (var y = 1; y <= 8; y++)
+        for (var x = 1; x <= 8; x++)
+        {
+            var pos = new Position(x,y);
+            yield return (pos, Board.PieceAt(pos));
+        }
+    }
 }
