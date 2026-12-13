@@ -1,4 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
 using ChessEngine.Core.Pieces;
 
 namespace ChessEngine.Core;
@@ -16,7 +15,7 @@ internal static class MoveResolver
 internal sealed class LegalMoveSet(List<MoveInfo> moves)
 {
     IReadOnlyList<MoveInfo> Moves { get; } = moves;
-    public bool TryGet(Position from, Position to, PieceType? promo, [MaybeNullWhen(false)] out MoveInfo info)
+    public bool TryGet(Position from, Position to, PieceType? promo, out MoveInfo info)
     {
         try
         {

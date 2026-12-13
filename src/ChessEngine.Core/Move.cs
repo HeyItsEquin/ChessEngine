@@ -61,7 +61,7 @@ public readonly record struct Move
     {
         try
         {
-            var _ = FromUCI(uci);
+            var u = FromUCI(uci);
             return true;
         }
         catch (UCIParseException)
@@ -88,10 +88,12 @@ public readonly record struct MoveInfo
     public Position To => Move.To;
 
     public PieceType PieceType { get; init; }
+    public PieceColor PieceColor { get; init; }
     public MoveType Type { get; init; }
     public PieceType CapturedType { get; init; }
+    public PieceColor CaptureColor { get; init; }
     public Position? CaptureSquare { get; init; }
-    public PieceType? PromotionType { get; init; }
-    public bool GivesCheck { get; init; }
-    public bool IsCheckmate { get; init; }
+    public PieceType PromotionType { get; init; }
+    // public bool GivesCheck { get; init; }
+    // public bool IsCheckmate { get; init; }
 }

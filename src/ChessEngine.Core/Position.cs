@@ -32,7 +32,10 @@ public readonly record struct Position(int x, int y)
         
         if (!int.TryParse(rankStr, out var rank)) return null;
         
-        return new(file+1,rank);
+        var pos = new Position(file+1,rank);
+        if (pos.x > 8 || pos.x < 1 || pos.y > 8 || pos.y < 1) return null;
+        
+        return pos;
     }
     
     public bool IsLightSquare() => (x+y)%2!=0;

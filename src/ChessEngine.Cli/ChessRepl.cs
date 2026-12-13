@@ -29,7 +29,7 @@ public class ChessRepl : Repl
             return;
         }
 
-        if (game.Status == GameStatus.Inactive && game.Outcome != GameOutcome.None)
+        if (game.Status == GameStatus.NotStarted && game.Outcome != GameOutcome.None)
         {
             // Show the board one last time after game end
             DrawBoardBuffered();
@@ -159,7 +159,9 @@ public class ChessRepl : Repl
             for (var x = 1; x <= 8; x++)
             {
                 var pos = new Position(x,y);
-                thisLine += game.PieceAt(pos)?.FenIndicator ?? "-".Pastel(ConsoleColor.Gray);
+                var sym = game.PieceAt(pos).FenIndicator;
+                sym = game.PieceAt(pos).IsNone ? "-".Pastel(ConsoleColor.DarkGray) : sym;
+                thisLine += sym;
                 thisLine += " ";
             }
             WriteLine(thisLine);
@@ -177,7 +179,9 @@ public class ChessRepl : Repl
             for (var x = 1; x <= 8; x++)
             {
                 var pos = new Position(x,y);
-                Console.Write(game.PieceAt(pos)?.FenIndicator ?? "-".Pastel(ConsoleColor.Gray));
+                var sym = game.PieceAt(pos).FenIndicator;
+                sym = game.PieceAt(pos).IsNone ? "-".Pastel(ConsoleColor.DarkGray) : sym;
+                Console.Write(sym);
                 Console.Write(" ");
             }
             Console.WriteLine();

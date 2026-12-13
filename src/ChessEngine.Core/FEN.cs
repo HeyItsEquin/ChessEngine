@@ -14,7 +14,7 @@ internal readonly record struct FenState(
 
 public class FenParseException(string msg = "") : Exception(msg) { }
 
-public static class FEN
+internal static class FEN
 {
     internal static string GetRank(int rank, Board b)
     {
@@ -81,7 +81,8 @@ public static class FEN
         var positions = GetBoardPositions(b);
         var toMove = b.SideToMove == PieceColor.White ? "w" : "b";
         var castlingRights = GetCastlingRights(b);
-        return string.Join(' ', positions, toMove, castlingRights);
+        var enPassant = b.EnPassantTarget?.ToString() ?? "-";
+        return string.Join(' ', positions, toMove, castlingRights, enPassant);
     }
     
     internal static Board Parse(string fen)

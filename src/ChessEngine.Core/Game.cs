@@ -35,12 +35,17 @@ internal class Game
        AddSeenBoardState();
     }
     
-    public bool TryMakeMove(Move move, out MoveError reason)
+    public bool TryMakeMove(Move move, out MoveInfo applied, out MoveError reason)
     {
         reason = MoveError.None;
-        if (!InGame || !Board.Initialized) return false;
-
-        var res = Board.TryApplyMove(move,out reason);
+        applied = default;
+        if (!InGame || !Board.Initialized)
+        {
+            reason = MoveError.GameNotRunning;
+            return false;
+        }
+        
+        var res = Board.TryApplyMove(move,out applied,out reason);
         if (res) AddSeenBoardState();
         return res;
     }

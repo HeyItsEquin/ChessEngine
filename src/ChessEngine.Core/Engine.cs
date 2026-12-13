@@ -6,8 +6,9 @@ public class DrawClaimException(string msg) : Exception(msg);
 
 public enum GameStatus
 {
-    Inactive,
+    NotStarted,
     Running,
+    Finished
 }
 public enum GameOutcome
 {
@@ -24,6 +25,15 @@ public enum ClaimableDrawType
 {
     ThreefoldRepetition,
     FiftyMoveRule
+}
+
+public readonly record struct MoveOutcome
+{
+    public bool Success { get; init; }
+    public MoveInfo? Applied { get; init; }
+    public MoveError Reason { get; init; }
+
+    public static implicit operator bool(MoveOutcome outcome) => outcome.Success;
 }
 
 public sealed class Engine
@@ -64,94 +74,108 @@ public sealed class Engine
         catch (FenParseException) { engine = null; return false; }
     }
 
-    public GameStatus Status { get; private set; } = GameStatus.Inactive;
+    public string Fen => FEN.GetFen(_game.Board);
+
+    public GameStatus Status { get; private set; } = GameStatus.NotStarted;
     public GameOutcome Outcome { get; private set; } = GameOutcome.None;
-    public bool CanClaimDraw => Status == GameStatus.Running && (Outcome == GameOutcome.DrawThreefoldRepetition || Outcome == GameOutcome.DrawFiftyMoveRule);
+    public PieceColor? Winner { get; private set; }
+    public bool CanClaimDraw => claimableDraw is not null;
     public PieceColor CurrentColor => _game.CurrentColor;
     public int FullMoveNumber => _game.Board.Moves;
+    
+    private ClaimableDrawType? claimableDraw;
 
     public IReadOnlyList<MoveInfo> LegalMoves
         => MoveGeneration.GenerateLegalMoves(_game.Board,_game.CurrentColor);
     public IReadOnlyList<Position> LegalTargets(Position from)
-        => LegalMoves.Where(m => m.Move.From == from).Select(m => m.Move.To).ToList();
+        => LegalMoves.Where(m => m.Move.From == from).Select(m => m.Move.To).Distinct().ToList();
 
-    private void UpdateState()
+    private bool UpdateState()
     {
         var drawType = DrawChecker.IsDraw(_game);
-        if (drawType != DrawType.None)
+
+        // This is so absurdly ugly
+        claimableDraw = Status == GameStatus.Running
+            ? drawType switch
+            {
+                DrawType.ThreefoldRepitition => ClaimableDrawType.ThreefoldRepetition,
+                DrawType.FiftyMoveRule => ClaimableDrawType.FiftyMoveRule,
+                _ => null
+            }
+            : null;
+            
+        if (Status != GameStatus.Finished)
         {
-            if (drawType != DrawType.ThreefoldRepitition && drawType != DrawType.FiftyMoveRule)
-                Status = GameStatus.Inactive;
-            Outcome = drawType switch
+            var terminal = drawType switch
             {
                 DrawType.Stalemate => GameOutcome.Stalemate,
                 DrawType.InsufficientMaterial => GameOutcome.DrawInsufficientMaterial,
-                DrawType.ThreefoldRepitition => GameOutcome.DrawThreefoldRepetition,
                 DrawType.FivefoldRepitition => GameOutcome.DrawFivefoldRepetition,
-                DrawType.FiftyMoveRule => GameOutcome.DrawFiftyMoveRule,
                 DrawType.SeventyFiveMoveRule => GameOutcome.DrawSeventyFiveMoveRule,
                 _ => GameOutcome.None
             };
+            
+            if (terminal != GameOutcome.None) { Outcome = terminal; Status = GameStatus.Finished; }
+            
+            if (_game.IsCheckmate())
+            {
+                Outcome = GameOutcome.Checkmate;
+                Status = GameStatus.Finished;
+                Winner = _game.CurrentColor == PieceColor.White ? PieceColor.Black : PieceColor.White;
+            }
         }
         
-        if (_game.IsCheckmate())
-        {
-            Status = GameStatus.Inactive;
-            Outcome = GameOutcome.Checkmate;
-        }
-        
-        if (Status == GameStatus.Inactive)
-        {
-            _game.EndGame();
-            GameEnded?.Invoke(Outcome);
-        }
+        if (Status != GameStatus.Finished) return false;
+
+        _game.EndGame();
+        if (gameEndedInvoked) return false;
+        gameEndedInvoked = true;
+        return true;
     }
 
     public void ClaimDraw(ClaimableDrawType type)
     {
-        if (type == ClaimableDrawType.ThreefoldRepetition && Outcome != GameOutcome.DrawThreefoldRepetition)
-            throw new DrawClaimException("Cannot claim draw by threefold repetition because it has not been reached");
-        if (type == ClaimableDrawType.FiftyMoveRule && Outcome != GameOutcome.DrawFiftyMoveRule)
-            throw new DrawClaimException("Cannot claim draw by fity move rule because it has not been reached");
-        Status = GameStatus.Inactive;
-        UpdateState();
+        // TODO: Add proper failure indication to this
+        if (type != claimableDraw) return;
+        Outcome = type == ClaimableDrawType.ThreefoldRepetition
+            ? GameOutcome.DrawThreefoldRepetition
+            : GameOutcome.DrawFiftyMoveRule;
+        claimableDraw = null;
+        Status = GameStatus.Finished;
+        if (UpdateState()) GameEnded?.Invoke(Outcome,Winner);
     }
 
-    public bool TryMove(Move move, out MoveError reason)
+    public MoveOutcome TryMove(Move move)
     {
-        var result = _game.TryMakeMove(move, out reason);
+        var result = _game.TryMakeMove(move, out var applied, out var reason);
         if (result)
-            MoveApplied?.Invoke(move);
-        UpdateState();
-        return result;
+        {
+            var ended = UpdateState();
+            MoveApplied?.Invoke(applied);
+            if (ended) GameEnded?.Invoke(Outcome,Winner);
+        }
+        return new() { Success = result, Applied = result ? applied : null, Reason = reason };
     }
 
-    public bool TryMove(Move move)
-        => TryMove(move, out var _);
+    public MoveOutcome TryMove(Position from, Position to, PieceType promotion)
+        => TryMove(new Move { From = from, To = to, Promotion = promotion });
 
-    public bool TryMove(Position from, Position to, out MoveError reason)
-        => TryMove(new Move { From = from, To = to }, out reason);
-    
-    public bool TryMove(Position from, Position to, PieceType promotion, out MoveError reason)
-        => TryMove(new Move { From = from, To = to, Promotion = promotion }, out reason);
-    
-    public bool TryMove(Position from, Position to)
-        => TryMove(from,to,out var _);
+    public MoveOutcome TryMove(Position from, Position to)
+        => TryMove(from,to,PieceType.None);
 
-    public bool TryMove(Position from, Position to, PieceType promotion)
-        => TryMove(from,to,promotion,out var _);
-    
-    public bool TryMoveUci(string uci, out MoveError reason)
+    public MoveOutcome TryMoveUci(string uci)
     {
-        try { return TryMove(Move.FromUCI(uci), out reason); }
-        catch (UCIParseException) { reason = MoveError.InvalidUci; return false; }
+        try { return TryMove(Move.FromUCI(uci)); }
+        catch (UCIParseException)
+        {
+            return new() { Success = false, Applied = null, Reason = MoveError.InvalidUci };
+        }
     }
-    
-    public bool TryMoveUci(string uci)
-        => TryMoveUci(uci, out var _);
 
-    public Piece? PieceAt(Position p) => _game.Board.PieceAt(p);
+    public Piece PieceAt(Position p) => _game.Board.PieceAt(p);
     
-    public event Action<Move>? MoveApplied;
-    public event Action<GameOutcome>? GameEnded;
+    public event Action<MoveInfo>? MoveApplied;
+    
+    private bool gameEndedInvoked = false;
+    public event Action<GameOutcome,PieceColor?>? GameEnded;
 }

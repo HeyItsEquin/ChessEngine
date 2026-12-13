@@ -71,6 +71,18 @@ internal class Board
         return MoveError.IllegalMove;
     }
 
+    internal bool HasEnPassantCapturer(Position pawnSquare, PieceColor mover)
+    {
+        foreach (var dx in new[] { -1, 1 })
+        {
+            var src = pawnSquare.Offset(dx,0);
+            if (!src.IsOnBoard) continue;
+            var p = PieceAt(src);
+            if (p.Type == PieceType.Pawn && p.Color != mover) return true;
+        }
+        return false;
+    }
+    
     internal void ApplyMove(MoveInfo m)
     {
         HalfMoves++;
@@ -81,11 +93,11 @@ internal class Board
             SetPieceAt(cs, new(PieceType.None,PieceColor.White));
 
         SetPieceAt(m.Move.From, new(PieceType.None,PieceColor.White));
-        SetPieceAt(m.Move.To, new(m.PieceType,SideToMove));
+        SetPieceAt(m.Move.To, new(m.PieceType,m.PieceColor));
 
-        if (m.Type == MoveType.Promotion && m.PromotionType is not null)
+        if (m.Type == MoveType.Promotion && m.PromotionType != PieceType.None)
         {
-            SetPieceAt(m.Move.To, CreatePiece(m.PromotionType.Value, SideToMove));
+            SetPieceAt(m.Move.To, CreatePiece(m.PromotionType, m.PieceColor));
         }
 
         if (m.Type == MoveType.CastleKingSide)
@@ -101,42 +113,52 @@ internal class Board
             SetPieceAt(new Position(4, m.Move.From.y), rook);
         }
         
-        EnPassantTarget = m.Type == MoveType.DoublePawnPush
-            ? new Position(m.Move.From.x, (m.Move.From.y + m.Move.To.y)/2) : null;
+        EnPassantTarget = null;
+        if (m.Type == MoveType.DoublePawnPush)
+        {
+            var candidate = new Position(m.From.x, (m.From.y + m.To.y)/2);
+            if (HasEnPassantCapturer(m.To,m.PieceColor))
+                EnPassantTarget = candidate;
+        }
         
         if (m.PieceType == PieceType.King)
         {
-            if (SideToMove == PieceColor.White)
+            if (m.PieceColor == PieceColor.White)
             {
                 WhiteKingSideCastle = false;
                 WhiteQueenSideCastle = false;
             }
-            if (SideToMove == PieceColor.Black)
+            if (m.PieceColor == PieceColor.Black)
             {
                 BlackKingSideCastle = false;
                 BlackQueenSideCastle = false;
             }
         }
-        if (m.PieceType == PieceType.Rook) ClearCastleRight(SideToMove, m.Move.From);
-        if (m.CapturedType != PieceType.None && m.CaptureSquare is Position cap) ClearCastleRight(SideToMove, cap);
+        if (m.PieceType == PieceType.Rook) ClearCastleRight(m.PieceColor, m.Move.From);
+        if (m.CapturedType == PieceType.Rook && m.CaptureSquare is Position cap) ClearCastleRight(m.CaptureColor, cap);
 
         if (SideToMove == PieceColor.Black)
             Moves++;
         SideToMove = SideToMove == PieceColor.White ? PieceColor.Black : PieceColor.White;
     }
     
-    public bool TryApplyMove(Move move, out MoveError failReason)
+    public bool TryApplyMove(Move move, out MoveInfo applied, out MoveError failReason)
     {
         var set = MoveResolver.Resolve(this);
-        if (!set.TryGet(move.From,move.To,move.Promotion,out var moveInfo))
+        if (!set.TryGet(move.From,move.To,move.Promotion,out applied))
         {
             failReason = WhyInvalid(move,SideToMove);
             return false;
         }
 
-        ApplyMove(moveInfo);
+        ApplyMove(applied);
         failReason = MoveError.None;
         return true;
+    }
+
+    public bool TryApplyMove(Move move, out MoveError failReason)
+    {
+        return TryApplyMove(move,out var _,out failReason);
     }
 
     private void ClearCastleRight(PieceColor color, Position square)

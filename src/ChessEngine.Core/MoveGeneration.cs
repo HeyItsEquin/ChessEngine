@@ -16,12 +16,16 @@ internal class MoveGeneration
         var opponent = color == PieceColor.White ? PieceColor.Black : PieceColor.White;
         return IsSquareAttacked(b, (Position)king, opponent);
     }
-    
-    public static bool IsCheckmate(Board b, PieceColor color)
-        => IsInCheck(b, color) && GenerateLegalMoves(b, color).Count == 0;
 
     public static bool IsStalemate(Board b, PieceColor color)
-        => !IsInCheck(b, color) && GenerateLegalMoves(b, color).Count == 0;
+        => b.FindKing(color) is not null
+           && !IsInCheck(b,color)
+           && GenerateLegalMoves(b,color).Count == 0;
+
+    public static bool IsCheckmate(Board b, PieceColor color)
+        => b.FindKing(color) is not null
+           && IsInCheck(b,color)
+           && GenerateLegalMoves(b,color).Count == 0;
 
     public static List<MoveInfo> GenerateLegalMoves(Board b, PieceColor color)
     {
@@ -92,7 +96,7 @@ internal class MoveGeneration
 
                 if (target.Type == PieceType.None)
                 {
-                    moves.Add(new MoveInfo { Move = new() { From = from, To = cur }, PieceType = piece.Type });
+                    moves.Add(new MoveInfo { Move = new() { From = from, To = cur }, PieceType = piece.Type, PieceColor = piece.Color });
                 }
                 else
                 {
@@ -100,9 +104,9 @@ internal class MoveGeneration
                     {
                         moves.Add(new MoveInfo
                         {
-                            Move = new() { From = from, To = cur },
+                            Move = new() { From = from, To = cur }, PieceColor = piece.Color,
                             PieceType = piece.Type,
-                            CapturedType = target.Type, CaptureSquare = cur
+                            CapturedType = target.Type, CaptureSquare = cur, CaptureColor = target.Color
                         });
                     }
                     break;
@@ -122,9 +126,9 @@ internal class MoveGeneration
 
             var target = b.PieceAt(to);
             if (target.Type == PieceType.None)
-                moves.Add(new MoveInfo { Move = new() { From = from, To = to }, PieceType = piece.Type });
+                moves.Add(new MoveInfo { Move = new() { From = from, To = to }, PieceType = piece.Type, PieceColor = piece.Color });
             else if (target.Color != piece.Color)
-                moves.Add(new MoveInfo { Move = new() { From = from, To = to }, PieceType = piece.Type, CapturedType = target.Type, CaptureSquare = to });
+                moves.Add(new MoveInfo { Move = new() { From = from, To = to }, PieceType = piece.Type, CapturedType = target.Type, CaptureColor = target.Color, CaptureSquare = to });
         }
     }
 
@@ -137,9 +141,9 @@ internal class MoveGeneration
 
             var target = b.PieceAt(to);
             if (target.Type == PieceType.None)
-                moves.Add(new MoveInfo { Move = new() { From = from, To = to }, PieceType = piece.Type });
+                moves.Add(new MoveInfo { Move = new() { From = from, To = to }, PieceType = piece.Type, PieceColor = piece.Color });
             else if (target.Color != piece.Color)
-                moves.Add(new MoveInfo { Move = new() { From = from, To = to }, PieceType = piece.Type, CapturedType = target.Type, CaptureSquare = to });
+                moves.Add(new MoveInfo { Move = new() { From = from, To = to }, PieceType = piece.Type, PieceColor = piece.Color, CapturedType = target.Type, CaptureColor = target.Color, CaptureSquare = to });
         }
     }
 
@@ -154,14 +158,14 @@ internal class MoveGeneration
             if (one.y is 8 or 1)
                 AddPromotionMoves(moves,from,one,piece,null,null);
             else
-                moves.Add(new MoveInfo { Move = new() { From = from, To = one }, PieceType = piece.Type });
+                moves.Add(new MoveInfo { Move = new() { From = from, To = one }, PieceType = piece.Type, PieceColor = piece.Color });
             
             if (from.y == startRank)
             {
                 var two = from.Offset(0,dy*2);
                 if (b.IsEmpty(two))
                 {
-                    moves.Add(new MoveInfo { Move = new() { From = from, To = two }, PieceType = piece.Type, Type = MoveType.DoublePawnPush });
+                    moves.Add(new MoveInfo { Move = new() { From = from, To = two }, PieceType = piece.Type, PieceColor = piece.Color, Type = MoveType.DoublePawnPush });
                 }
             }
         }
@@ -177,15 +181,15 @@ internal class MoveGeneration
                 if (to.y is 8 or 1)
                     AddPromotionMoves(moves,from,to,piece,target,to);
                 else
-                    moves.Add(new MoveInfo { Move = new() { From = from, To = to }, PieceType = piece.Type, CapturedType = target.Type, CaptureSquare = to });
+                    moves.Add(new MoveInfo { Move = new() { From = from, To = to }, PieceType = piece.Type, PieceColor = piece.Color, CapturedType = target.Type, CaptureColor = target.Color, CaptureSquare = to });
             }
             else if (target.Type == PieceType.None && b.EnPassantTarget is Position ep && ep == to)
             {
                 var victim = b.PieceAt(to.Offset(0,-dy));
                 moves.Add(new MoveInfo
                 {
-                    Move = new() { From = from, To = to }, PieceType = piece.Type,
-                    CapturedType = victim.Type, CaptureSquare = to.Offset(0,-dy),
+                    Move = new() { From = from, To = to }, PieceType = piece.Type, PieceColor = piece.Color,
+                    CapturedType = victim.Type, CaptureColor = victim.Color, CaptureSquare = to.Offset(0,-dy),
                     Type = MoveType.EnPassant
                 });
             }
@@ -196,29 +200,29 @@ internal class MoveGeneration
     {
         var q = new MoveInfo
         {
-            Move = new() { From = from, To = to, Promotion = PieceType.Queen },
-            PieceType = piece.Type, CapturedType = captured?.Type ?? PieceType.None,
+            Move = new() { From = from, To = to, Promotion = PieceType.Queen }, PieceColor = piece.Color,
+            PieceType = piece.Type, CapturedType = captured?.Type ?? PieceType.None, CaptureColor = captured?.Color ?? PieceColor.White,
             CaptureSquare = captureSquare,
             Type = MoveType.Promotion, PromotionType = PieceType.Queen
         };
         var r = new MoveInfo
         {
-            Move = new() { From = from, To = to, Promotion = PieceType.Rook },
-            PieceType = piece.Type, CapturedType = captured?.Type ?? PieceType.None,
+            Move = new() { From = from, To = to, Promotion = PieceType.Rook }, PieceColor = piece.Color,
+            PieceType = piece.Type, CapturedType = captured?.Type ?? PieceType.None, CaptureColor = captured?.Color ?? PieceColor.White,
             CaptureSquare = captureSquare,
             Type = MoveType.Promotion, PromotionType = PieceType.Rook
         };
         var b = new MoveInfo
         {
-            Move = new() { From = from, To = to, Promotion = PieceType.Bishop },
-            PieceType = piece.Type, CapturedType = captured?.Type ?? PieceType.None,
+            Move = new() { From = from, To = to, Promotion = PieceType.Bishop }, PieceColor = piece.Color,
+            PieceType = piece.Type, CapturedType = captured?.Type ?? PieceType.None, CaptureColor = captured?.Color ?? PieceColor.White,
             CaptureSquare = captureSquare,
             Type = MoveType.Promotion, PromotionType = PieceType.Bishop
         };
         var n = new MoveInfo
         {
-            Move = new() { From = from, To = to, Promotion = PieceType.Knight },
-            PieceType = piece.Type, CapturedType = captured?.Type ?? PieceType.None,
+            Move = new() { From = from, To = to, Promotion = PieceType.Knight }, PieceColor = piece.Color,
+            PieceType = piece.Type, CapturedType = captured?.Type ?? PieceType.None, CaptureColor = captured?.Color ?? PieceColor.White,
             CaptureSquare = captureSquare,
             Type = MoveType.Promotion, PromotionType = PieceType.Knight
         };
@@ -253,7 +257,7 @@ internal class MoveGeneration
                 moves.Add(new MoveInfo
                 {
                     Move = new() { From = from, To = kTo },
-                    PieceType = piece.Type,
+                    PieceType = piece.Type, PieceColor = piece.Color,
                     Type = MoveType.CastleKingSide
                 });
             }
@@ -276,7 +280,7 @@ internal class MoveGeneration
                 moves.Add(new MoveInfo
                 {
                     Move = new() { From = from, To = kTo },
-                    PieceType = piece.Type,
+                    PieceType = piece.Type, PieceColor = piece.Color,
                     Type = MoveType.CastleQueenSide
                 });
             }

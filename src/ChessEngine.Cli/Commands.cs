@@ -48,7 +48,7 @@ public class MoveCommand : Command
             return CommandResult.Failure(e.Message);
         }
         
-        if (context.Game is not Engine eng || eng.Status == GameStatus.Inactive)
+        if (context.Game is not Engine eng || eng.Status == GameStatus.NotStarted)
             return CommandResult.Failure("You are not currently in a game");
 
         var res = context.Game.TryMove(move, out var failReason);
