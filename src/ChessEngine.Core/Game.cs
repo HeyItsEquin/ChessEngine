@@ -27,14 +27,6 @@ internal class Game
         return InGame && Board.Initialized && MoveGeneration.IsCheckmate(Board, CurrentColor);
     }
     
-    public void MakeMove(Move move)
-    {
-       if (!InGame || !Board.Initialized) return; 
-       
-       Board.TryApplyMove(move, out var _);
-       AddSeenBoardState();
-    }
-    
     public bool TryMakeMove(Move move, out MoveInfo applied, out MoveError reason)
     {
         reason = MoveError.None;

@@ -2,8 +2,6 @@ using ChessEngine.Core.Pieces;
 
 namespace ChessEngine.Core;
 
-public class DrawClaimException(string msg) : Exception(msg);
-
 public enum GameStatus
 {
     NotStarted,
@@ -136,6 +134,7 @@ public sealed class Engine
     public void ClaimDraw(ClaimableDrawType type)
     {
         // TODO: Add proper failure indication to this
+        if (Status != GameStatus.Running) return;
         if (type != claimableDraw) return;
         Outcome = type == ClaimableDrawType.ThreefoldRepetition
             ? GameOutcome.DrawThreefoldRepetition

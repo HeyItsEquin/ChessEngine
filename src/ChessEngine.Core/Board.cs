@@ -156,11 +156,6 @@ internal class Board
         return true;
     }
 
-    public bool TryApplyMove(Move move, out MoveError failReason)
-    {
-        return TryApplyMove(move,out var _,out failReason);
-    }
-
     private void ClearCastleRight(PieceColor color, Position square)
     {
         if (color == PieceColor.White)
