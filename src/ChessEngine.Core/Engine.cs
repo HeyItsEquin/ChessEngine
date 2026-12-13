@@ -124,7 +124,7 @@ public sealed class Engine
         }
         
         if (Status != GameStatus.Finished) return false;
-
+        claimableDraw = null;
         _game.EndGame();
         if (gameEndedInvoked) return false;
         gameEndedInvoked = true;
