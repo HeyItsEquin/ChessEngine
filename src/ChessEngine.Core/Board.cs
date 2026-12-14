@@ -16,8 +16,10 @@ internal class Board
     
     public bool Initialized { get; internal set; } = false;
     
-    internal List<MoveInfo> LegalMoveCache = [];
-    internal bool LegalMoveCacheDirty = true;
+    internal List<MoveInfo> LegalMoveCacheWhite = [];
+    internal List<MoveInfo> LegalMoveCacheBlack = [];
+    internal bool LegalMoveCacheWhiteDirty = true;
+    internal bool LegalMoveCacheBlackDirty = true;
 
     public override string ToString()
     {
@@ -39,7 +41,7 @@ internal class Board
         return str.Trim();
     }
 
-    public void InitBoard()
+    internal void InitBoard()
     {
         var b = Fen.Parse("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
         field = b.field;
@@ -74,6 +76,9 @@ internal class Board
 
     internal void ApplyMove(MoveInfo m)
     {
+        LegalMoveCacheWhiteDirty = true;
+        LegalMoveCacheBlackDirty = true;
+
         HalfMoves++;
         if (m.CapturedType != PieceType.None || m.PieceType == PieceType.Pawn)
             HalfMoves = 0;
@@ -130,7 +135,7 @@ internal class Board
         SideToMove = SideToMove == PieceColor.White ? PieceColor.Black : PieceColor.White;
     }
     
-    public bool TryApplyMove(Move move, out MoveInfo applied, out MoveError failReason)
+    internal bool TryApplyMove(Move move, out MoveInfo applied, out MoveError failReason)
     {
         var set = MoveResolver.Resolve(this);
         if (!set.TryGet(move.From,move.To,move.Promotion,out applied))
@@ -146,14 +151,15 @@ internal class Board
 
     internal bool HasLegalEnPassantCapture(Position epSquare, PieceColor mover)
     {
+        var dy = mover == PieceColor.White ? 1 : -1;
         foreach (var dx in new[] { -1, 1 })
         {
-            var pawnSq = new Position(epSquare.x+dx,epSquare.y-1);
+            var pawnSq = new Position(epSquare.x+dx,epSquare.y+dy);
             if (!pawnSq.IsOnBoard) continue;
             var p = PieceAt(pawnSq);
             if (p.Type != PieceType.Pawn || p.Color != mover.Other()) continue;
 
-            var victimSq = new Position(epSquare.x,epSquare.y-1);
+            var victimSq = new Position(epSquare.x,epSquare.y+dy);
             if (!victimSq.IsOnBoard) continue;
 
             var copy = Clone();
@@ -183,7 +189,7 @@ internal class Board
         }
     }
 
-    public IEnumerable<Position> PiecesRemaining(PieceColor color)
+    internal IEnumerable<Position> PiecesRemaining(PieceColor color)
     {
         for (int y = 1; y <= 8; y++)
         for (int x = 1; x <= 8; x++)
@@ -194,15 +200,17 @@ internal class Board
         }
     }
 
-    public Piece PieceAt(Position p) => p.IsOnBoard ? field[p.ToIndex()] : new(PieceType.None,PieceColor.White);
-    public void SetPieceAt(Position p, Piece piece)
+    internal Piece PieceAt(Position p) => p.IsOnBoard ? field[p.ToIndex()] : new(PieceType.None,PieceColor.White);
+    internal void SetPieceAt(Position p, Piece piece)
     {
+        LegalMoveCacheWhiteDirty = true;
+        LegalMoveCacheBlackDirty = true;
         if (p.IsOnBoard) field[p.ToIndex()] = piece;
     }
 
-    public bool IsEmpty(Position p) => p.IsOnBoard && PieceAt(p).IsNone;
+    internal bool IsEmpty(Position p) => p.IsOnBoard && PieceAt(p).IsNone;
 
-    public Position? FindKing(PieceColor c)
+    internal Position? FindKing(PieceColor c)
     {
         for (int i = 0; i < 64; i++)
             if (field[i].Type == PieceType.King && field[i].Color == c)
@@ -210,7 +218,7 @@ internal class Board
         return null;
     }
 
-    public Board Clone()
+    internal Board Clone()
     {
         return new Board
         {
@@ -230,7 +238,7 @@ internal class Board
     private static Piece CreatePiece(PieceType t, PieceColor c)
         => new(t,c);
     
-    public IEnumerable<Piece> GetRank(int rank)
+    internal IEnumerable<Piece> GetRank(int rank)
     {
         if (!new Position(1,rank).IsOnBoard) yield break;
         for (var x = 1; x <= 8; x++)

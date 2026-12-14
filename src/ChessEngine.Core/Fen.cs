@@ -53,17 +53,28 @@ internal static class Fen
     internal static string GetCastlingRights(Board b)
     {
         var str = "";
-        if (b.WhiteKingSideCastle)
-            str += "K";
-        if (b.WhiteQueenSideCastle)
-            str += "Q";
-        if (b.BlackKingSideCastle)
-            str += "k";
-        if (b.BlackQueenSideCastle)
-            str += "q";
+        // "Clean" castling rights to prevent malformed FEN strings from fucking shit up
+        if (b.WhiteKingSideCastle && HasCastleRook(b,PieceColor.White,8) && HasCastleKing(b,PieceColor.White)) str += "K";
+        if (b.WhiteQueenSideCastle && HasCastleRook(b,PieceColor.White,1) && HasCastleKing(b,PieceColor.White)) str += "Q";
+        if (b.BlackKingSideCastle && HasCastleRook(b,PieceColor.Black,8) && HasCastleKing(b,PieceColor.Black)) str += "k";
+        if (b.BlackQueenSideCastle && HasCastleRook(b,PieceColor.Black,1) && HasCastleKing(b,PieceColor.Black)) str += "q";
         return str == "" ? "-" : str;
     }
     
+    private static bool HasCastleRook(Board b, PieceColor color, int x)
+    {
+        var rank = color.HomeRank(PieceType.Rook);
+        var piece = b.PieceAt(new Position(x,rank));
+        return piece.Type == PieceType.Rook && piece.Color == color;
+    }
+
+    private static bool HasCastleKing(Board b, PieceColor color)
+    {
+        var rank = color.HomeRank(PieceType.King);
+        var piece = b.PieceAt(new Position(5,rank));
+        return piece.Type == PieceType.King && piece.Color == color;
+    }
+
     public static string GetFen(Engine engine)
         => GetFen(engine.Board);
 
@@ -91,7 +102,9 @@ internal static class Fen
     {
         if (b.EnPassantTarget is null)
             return false;
-        return b.HasLegalEnPassantCapture(b.EnPassantTarget.Value,b.SideToMove);
+        var ep = b.EnPassantTarget.Value;
+        var pusher = ep.y == 6 ? PieceColor.Black : PieceColor.White;
+        return b.HasLegalEnPassantCapture(ep,pusher);
     }
     
     internal static Board Parse(string fen)

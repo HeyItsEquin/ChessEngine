@@ -192,9 +192,10 @@ public sealed class Engine
     private ClaimableDrawType? claimableDraw;
 
     public IReadOnlyList<MoveInfo> LegalMoves
-        => MoveGeneration.GenerateLegalMoves(_game.Board,_game.CurrentColor);
+        => MoveGeneration.GenerateLegalMoves(_game.Board,_game.CurrentColor).AsReadOnly();
+    // Gotta love LINQ... :P
     public IReadOnlyList<Position> LegalTargets(Position from)
-        => LegalMoves.Where(m => m.Move.From == from).Select(m => m.Move.To).Distinct().ToList();
+        => LegalMoves.Where(m => m.Move.From == from).Select(m => m.Move.To).Distinct().ToList().AsReadOnly();
 
     private bool UpdateState()
     {

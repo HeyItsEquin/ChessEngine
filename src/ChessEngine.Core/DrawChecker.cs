@@ -20,7 +20,7 @@ internal static class DrawChecker
         if (IsDeadPosition(b)) return DrawType.InsufficientMaterial;
         if (MoveGeneration.IsStalemate(b,b.SideToMove)) return DrawType.Stalemate;
         
-        if (b.HalfMoves >= 150) return DrawType.SeventyFiveMoveRule;
+        if (b.HalfMoves >= 150 && MoveGeneration.GenerateLegalMoves(b,b.SideToMove).Any()) return DrawType.SeventyFiveMoveRule;
         if (IsFivefoldRepitition(g)) return DrawType.FivefoldRepitition;
 
         return DrawType.None;
@@ -31,10 +31,28 @@ internal static class DrawChecker
         if (!g.InGame || !g.Board.Initialized) return null;
         var b = g.Board;
 
-        if (b.HalfMoves >= 100) return ClaimableDrawType.FiftyMoveRule;
+        if (b.HalfMoves >= 100 && MoveGeneration.GenerateLegalMoves(b,b.SideToMove).Any()) return ClaimableDrawType.FiftyMoveRule;
+        if (CanReachFiftyMoveRule(g)) return ClaimableDrawType.FiftyMoveRule;
         if (IsThreefoldRepitition(g)) return ClaimableDrawType.ThreefoldRepetition;
 
         return null;
+    }
+    
+    private static bool CanReachFiftyMoveRule(Game g)
+    {
+        var b = g.Board;
+        if (b.HalfMoves != 99) return false;
+
+        foreach (var mv in MoveGeneration.GenerateLegalMoves(b,b.SideToMove))
+        {
+            if (mv.PieceType == PieceType.Pawn || mv.CapturedType != PieceType.None) continue;
+
+            var copy = b.Clone();
+            copy.ApplyMove(mv);
+            if (MoveGeneration.GenerateLegalMoves(copy,copy.SideToMove).Any())
+                return true;
+        }
+        return false;
     }
 
     public static string DrawReason(DrawType type) => type switch
