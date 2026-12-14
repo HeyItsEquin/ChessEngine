@@ -51,16 +51,9 @@ public class MoveCommand : Command
         if (context.Game is not Engine eng || eng.Status == GameStatus.NotStarted)
             return CommandResult.Failure("You are not currently in a game");
 
-        var res = context.Game.TryMove(move, out var failReason);
-        var failReasonStr = failReason switch
-        {
-            MoveError.IllegalMove => "Illegal Move",
-            MoveError.InvalidUci => "Invalid UCI",
-            MoveError.MissingPromotion => "Missing promotion letter (did you mean to add a q?)",
-            _ => ""
-        };
+        var res = context.Game.TryMove(move);
         if (!res)
-            return CommandResult.Failure(failReasonStr);
+            return CommandResult.Failure(res.Reason.Describe());
 
         return CommandResult.Success();
     }

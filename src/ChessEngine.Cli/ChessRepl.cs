@@ -29,27 +29,15 @@ public class ChessRepl : Repl
             return;
         }
 
-        if (game.Status == GameStatus.NotStarted && game.Outcome != GameOutcome.None)
+        if (game.Status == GameStatus.Finished)
         {
             // Show the board one last time after game end
             DrawBoardBuffered();
 
             if (game.Outcome == GameOutcome.Checkmate)
                 WriteLine("Checkmate!");
-            if (game.Outcome != GameOutcome.Checkmate && game.Outcome != GameOutcome.None)
-            {
-                var drawType = game.Outcome switch
-                {
-                    GameOutcome.Stalemate => "Stalemate",
-                    GameOutcome.DrawInsufficientMaterial => "Insufficient Material",
-                    GameOutcome.DrawThreefoldRepetition => "Threefold Repetition",
-                    GameOutcome.DrawFivefoldRepetition => "Fivefold Repetition",
-                    GameOutcome.DrawFiftyMoveRule => "Fifty Move Rule",
-                    GameOutcome.DrawSeventyFiveMoveRule => "Seventy-five Move Rule",
-                    _ => "??"
-                };
-                WriteLine($"It's a draw! ({drawType})");
-            }
+            else
+                WriteLine($"It's a draw! {game.Outcome}");
 
             game = null;
         }

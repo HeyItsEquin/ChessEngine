@@ -25,6 +25,21 @@ public enum ClaimableDrawType
     FiftyMoveRule
 }
 
+public static class GameOutcomeExtensions
+{
+    public static string ToString(this GameOutcome outcome) => outcome switch
+    {
+        GameOutcome.Checkmate => "Checkmate",
+        GameOutcome.Stalemate => "Stalemate",
+        GameOutcome.DrawInsufficientMaterial => "Insufficient Material",
+        GameOutcome.DrawThreefoldRepetition => "Threefold Repetition",
+        GameOutcome.DrawFivefoldRepetition => "Fivefold Repetition",
+        GameOutcome.DrawFiftyMoveRule => "Fifty move rule",
+        GameOutcome.DrawSeventyFiveMoveRule => "Seventy-five move rule",
+        _ => "??"
+    };
+}
+
 public readonly record struct MoveOutcome
 {
     public bool Success { get; init; }
