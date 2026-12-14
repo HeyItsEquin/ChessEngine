@@ -16,3 +16,6 @@ library:
 	mkdir -p publish/core
 	dotnet build src/ChessEngine.Core/ChessEngine.Core.csproj -c Release -p:DebugType=None -p:DebugSymbols=false
 	cp src/ChessEngine.Core/bin/Release/netstandard2.1/ChessEngine.Core.dll publish/core/
+	cp src/ChessEngine.Core/bin/Release/netstandard2.1/ChessEngine.Core.xml publish/core/
+	
+	zip -r publish/ChessEngine.Core.zip publish/core/
