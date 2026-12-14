@@ -56,15 +56,6 @@ internal class Game
         SeenBoards[Fen.GetPositionKey(b)] = 1;
     }
 
-    public void DrawBoard()
-    {
-        if (InGame && Board.Initialized)
-            Console.WriteLine(Board + "\n");
-    }
-
-    public static string ColorStr(PieceColor color)
-        => color == PieceColor.White ? "White" : "Black";
-    
     public IEnumerable<(Position Position, Piece? Piece)> GetBoard()
     {
         for (var y = 1; y <= 8; y++)

@@ -4,18 +4,6 @@ public class UCIParseException(string uci) : ArgumentException($"Failed to parse
 
 public enum MoveError { None, IllegalMove, InvalidUci, MissingPromotion, GameNotRunning }
 
-public static class MoveErrorExtensions
-{
-    public static string Describe(this MoveError err) => err switch
-    {
-        MoveError.IllegalMove => "Illegal Move",
-        MoveError.InvalidUci => "Invalid UCI string",
-        MoveError.MissingPromotion => "Missing promotion specifier",
-        MoveError.GameNotRunning => "Game not running",
-        _ => "??"
-    };
-}
-
 public enum MoveType
 {
     Normal,

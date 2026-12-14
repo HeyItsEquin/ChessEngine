@@ -1,11 +1,17 @@
 namespace ChessEngine.Core;
 
+/// <summary>
+/// The status of the current engine
+/// </summary>
 public enum GameStatus
 {
     NotStarted,
     Running,
     Finished
 }
+/// <summary>
+/// The outcome of the current engine's game, if the game is not over, the proper value is None
+/// </summary>
 public enum GameOutcome
 {
     None,
@@ -17,6 +23,9 @@ public enum GameOutcome
     DrawFiftyMoveRule,
     DrawSeventyFiveMoveRule
 }
+/// <summary>
+/// Draws that can be claimed rather than automatically force the game to end
+/// </summary>
 public enum ClaimableDrawType
 {
     ThreefoldRepetition,
@@ -66,13 +75,13 @@ public static class EngineEnumExtensions
     };
     
     /// <summary>
-    /// Returns the name of the PieceColor
+    /// Returns the name of this color
     /// </summary>
     /// <returns>The name of this PieceColor (either 'White' or 'Black')</returns>
     /// <exception cref="ArgumentOutOfRangeException">
     /// Thrown when this PieceColor is not a valid enum member
     /// </exception>
-    public static string Name(this PieceColor clr) => clr switch
+    public static string GetName(this PieceColor clr) => clr switch
     {
         PieceColor.White => "White",
         PieceColor.Black => "Black",
@@ -105,12 +114,30 @@ public static class EngineEnumExtensions
     };
 }
 
+/// <summary>
+/// A result type representing the outcome of an attempted move
+/// </summary>
 public readonly record struct MoveOutcome
 {
+    /// <summary>
+    /// Whether or not the move succeeded
+    /// </summary>
     public bool Success { get; init; }
+    /// <summary>
+    /// The move that the engine actually applied, if applicable
+    /// </summary>
+    /// <value>A MoveInfo struct representing the move that the engine applied, or null if the move failed</value>
     public MoveInfo? Applied { get; init; }
+    /// <summary>
+    /// If the move failed to apply, the general reason why
+    /// </summary>
+    /// <value>A MoveError value representing the general reason the move failed to apply, is IllegalMove for a generic error</value>
     public MoveError Reason { get; init; }
 
+    /// <summary>
+    /// Implicit boolean cast, to allow for the following pattern:
+    /// <code>if (TryGetX()) { // Do something... }</code>
+    /// </summary>
     public static implicit operator bool(MoveOutcome outcome) => outcome.Success;
 }
 
@@ -161,6 +188,7 @@ public sealed class Engine
     public PieceColor CurrentColor => _game.CurrentColor;
     public int FullMoveNumber => _game.Board.Moves;
     
+    public ClaimableDrawType? ClaimableDraw => claimableDraw;
     private ClaimableDrawType? claimableDraw;
 
     public IReadOnlyList<MoveInfo> LegalMoves
@@ -172,16 +200,10 @@ public sealed class Engine
     {
         var drawType = DrawChecker.IsDraw(_game);
 
-        // This is so absurdly ugly
         claimableDraw = Status == GameStatus.Running
-            ? drawType switch
-            {
-                DrawType.ThreefoldRepitition => ClaimableDrawType.ThreefoldRepetition,
-                DrawType.FiftyMoveRule => ClaimableDrawType.FiftyMoveRule,
-                _ => null
-            }
+            ? DrawChecker.ClaimableDraw(_game)
             : null;
-            
+        
         if (Status != GameStatus.Finished)
         {
             var terminal = drawType switch
@@ -199,7 +221,7 @@ public sealed class Engine
             {
                 Outcome = GameOutcome.Checkmate;
                 Status = GameStatus.Finished;
-                Winner = _game.CurrentColor == PieceColor.White ? PieceColor.Black : PieceColor.White;
+                Winner = _game.CurrentColor.Other();
             }
         }
         

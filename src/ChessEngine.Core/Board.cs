@@ -69,18 +69,6 @@ internal class Board
         return MoveError.IllegalMove;
     }
 
-    internal bool HasEnPassantCapturer(Position pawnSquare, PieceColor mover)
-    {
-        foreach (var dx in new[] { -1, 1 })
-        {
-            var src = pawnSquare.Offset(dx,0);
-            if (!src.IsOnBoard) continue;
-            var p = PieceAt(src);
-            if (p.Type == PieceType.Pawn && p.Color != mover) return true;
-        }
-        return false;
-    }
-    
     internal void ApplyMove(MoveInfo m)
     {
         HalfMoves++;
@@ -115,8 +103,10 @@ internal class Board
         if (m.Type == MoveType.DoublePawnPush)
         {
             var candidate = new Position(m.From.x, (m.From.y + m.To.y)/2);
-            if (HasEnPassantCapturer(m.To,m.PieceColor))
-                EnPassantTarget = candidate;
+            var saved = EnPassantTarget;
+            EnPassantTarget = candidate;
+            bool legal = MoveGeneration.GenerateLegalMoves(this, m.PieceColor.Other()).Any(mv => mv.Type == MoveType.EnPassant);
+            EnPassantTarget = legal ? candidate : null;
         }
         
         if (m.PieceType == PieceType.King)

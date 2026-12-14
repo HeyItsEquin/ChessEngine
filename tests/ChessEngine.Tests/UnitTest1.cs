@@ -1,4 +1,6 @@
-﻿namespace ChessEngine.Tests;
+﻿using ChessEngine.Core;
+
+namespace ChessEngine.Tests;
 
 public class UnitTest1
 {

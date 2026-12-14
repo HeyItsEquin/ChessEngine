@@ -41,18 +41,18 @@ public class ChessRepl : Repl
             game = null;
         }
         
-        if (game is not null && game.Status == GameStatus.Running && game.Outcome != GameOutcome.None)
+        if (game is not null && game.CanClaimDraw)
         {
-            if (game.Outcome == GameOutcome.DrawThreefoldRepetition && !threefoldDrawDeclined)
+            if (game.ClaimableDraw == ClaimableDrawType.ThreefoldRepetition && !threefoldDrawDeclined)
             {
                 var res = GetDrawClaimResult(game.Outcome);
                 if (res)
                     game.ClaimDraw(ClaimableDrawType.ThreefoldRepetition);
                 else
-                    threefoldDrawDeclined = false;
+                    threefoldDrawDeclined = true;
             }
             
-            if (game.Outcome == GameOutcome.DrawFiftyMoveRule && !fiftyMoveDrawDeclined)
+            if (game.ClaimableDraw == ClaimableDrawType.FiftyMoveRule && !fiftyMoveDrawDeclined)
             {
                 var res = GetDrawClaimResult(game.Outcome);
                 if (res)
@@ -180,8 +180,7 @@ public class ChessRepl : Repl
     {
         if (game is null)
             return new Prompt("> ").GetInput();
-        var colorStr = game.CurrentColor == PieceColor.White ? "White" : "Black";
-        var promptStr = game.Status == GameStatus.Running ? $"[{colorStr}] > " : "> ";
+        var promptStr = game.Status == GameStatus.Running ? $"[{game.CurrentColor.GetName()}] > " : "> ";
         return new Prompt(promptStr).GetInput();
     }
 }
