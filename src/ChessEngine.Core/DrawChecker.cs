@@ -90,17 +90,11 @@ internal static class DrawChecker
         }
 
         int myKnights = 0, myBishops = 0;
-        bool myLight = false, myDark = false;
         foreach (var pos in b.PiecesRemaining(color))
         {
             var t = b.PieceAt(pos).Type;
             if (t == PieceType.Knight) myKnights++;
-            if (t == PieceType.Bishop)
-            {
-                myBishops++;
-                if (pos.IsLightSquare()) myLight = true;
-                else myDark = true;
-            }
+            if (t == PieceType.Bishop) myBishops++;
         }
         
         bool opponentHasSupport = false;
