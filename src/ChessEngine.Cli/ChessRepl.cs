@@ -45,7 +45,7 @@ public class ChessRepl : Repl
         {
             if (game.ClaimableDraw == ClaimableDrawType.ThreefoldRepetition && !threefoldDrawDeclined)
             {
-                var res = GetDrawClaimResult(game.Outcome);
+                var res = GetDrawClaimResult(game.ClaimableDraw.Value);
                 if (res)
                     game.ClaimDraw(ClaimableDrawType.ThreefoldRepetition);
                 else
@@ -54,7 +54,7 @@ public class ChessRepl : Repl
             
             if (game.ClaimableDraw == ClaimableDrawType.FiftyMoveRule && !fiftyMoveDrawDeclined)
             {
-                var res = GetDrawClaimResult(game.Outcome);
+                var res = GetDrawClaimResult(game.ClaimableDraw.Value);
                 if (res)
                     game.ClaimDraw(ClaimableDrawType.FiftyMoveRule);
                 else
@@ -63,18 +63,18 @@ public class ChessRepl : Repl
         }
     }
 
-    private bool GetDrawClaimResult(GameOutcome outcome)
+    private bool GetDrawClaimResult(ClaimableDrawType type)
     {
-        if (outcome == GameOutcome.DrawThreefoldRepetition && threefoldDrawDeclined)
+        if (type == ClaimableDrawType.ThreefoldRepetition && threefoldDrawDeclined)
             return false;
-        if (outcome == GameOutcome.DrawFiftyMoveRule && fiftyMoveDrawDeclined)
+        if (type == ClaimableDrawType.FiftyMoveRule && fiftyMoveDrawDeclined)
             return false;
 
-        if (outcome == GameOutcome.DrawThreefoldRepetition)
+        if (type == ClaimableDrawType.ThreefoldRepetition)
             Console.WriteLine("The board has reached this same state 3 times before");
-        if (outcome == GameOutcome.DrawFiftyMoveRule)
+        if (type == ClaimableDrawType.FiftyMoveRule)
             Console.WriteLine("Fifty moves have been played by each side without a capture or pawn movement");
-        Console.WriteLine("Would you like to claim a draw? [y/n] (default: n) > ");
+        Console.Write("Would you like to claim a draw? [y/n] (default: n) > ");
 
         var res = Console.ReadKey();
         Console.Clear();

@@ -11,6 +11,9 @@ internal readonly record struct FenState(
     int FullMoves
 );
 
+/// <summary>
+/// Thrown whenever an FEN string was invalid in some way
+/// </summary>
 public class FenParseException(string msg = "") : Exception(msg) { }
 
 internal static class Fen
@@ -69,7 +72,7 @@ internal static class Fen
         var positions = GetBoardPositions(b);
         var toMove = b.SideToMove == PieceColor.White ? "w" : "b";
         var castlingRights = GetCastlingRights(b);
-        var enPassant = b.EnPassantTarget?.ToString() ?? "-";
+        var enPassant = HasLegalEnPassant(b) ? b.EnPassantTarget!.Value.ToString() : "-";
         var halfMoves = b.HalfMoves;
         var fullMoves = b.Moves;
         return string.Join(' ', positions, toMove, castlingRights, enPassant, halfMoves, fullMoves);
@@ -80,8 +83,15 @@ internal static class Fen
         var positions = GetBoardPositions(b);
         var toMove = b.SideToMove == PieceColor.White ? "w" : "b";
         var castlingRights = GetCastlingRights(b);
-        var enPassant = b.EnPassantTarget?.ToString() ?? "-";
+        var enPassant = HasLegalEnPassant(b) ? b.EnPassantTarget!.Value.ToString() : "-";
         return string.Join(' ', positions, toMove, castlingRights, enPassant);
+    }
+
+    private static bool HasLegalEnPassant(Board b)
+    {
+        if (b.EnPassantTarget is null)
+            return false;
+        return b.HasLegalEnPassantCapture(b.EnPassantTarget.Value,b.SideToMove);
     }
     
     internal static Board Parse(string fen)

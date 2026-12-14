@@ -27,6 +27,9 @@ internal class MoveGeneration
 
     public static List<MoveInfo> GenerateLegalMoves(Board b, PieceColor color)
     {
+        if (!b.LegalMoveCacheDirty)
+            return b.LegalMoveCache;
+
         var legal = new List<MoveInfo>();
 
         foreach (var move in GeneratePseudoLegalMoves(b,color))
@@ -42,6 +45,8 @@ internal class MoveGeneration
                 legal.Add(move);
         }
 
+        b.LegalMoveCache = legal;
+        b.LegalMoveCacheDirty = false;
         return legal;
     }
 

@@ -15,6 +15,9 @@ internal class Board
     public int Moves { get; internal set; } = 1;
     
     public bool Initialized { get; internal set; } = false;
+    
+    internal List<MoveInfo> LegalMoveCache = [];
+    internal bool LegalMoveCacheDirty = true;
 
     public override string ToString()
     {
@@ -103,10 +106,7 @@ internal class Board
         if (m.Type == MoveType.DoublePawnPush)
         {
             var candidate = new Position(m.From.x, (m.From.y + m.To.y)/2);
-            var saved = EnPassantTarget;
-            EnPassantTarget = candidate;
-            bool legal = MoveGeneration.GenerateLegalMoves(this, m.PieceColor.Other()).Any(mv => mv.Type == MoveType.EnPassant);
-            EnPassantTarget = legal ? candidate : null;
+            EnPassantTarget = HasLegalEnPassantCapture(candidate,m.PieceColor) ? candidate : null;
         }
         
         if (m.PieceType == PieceType.King)
@@ -142,6 +142,31 @@ internal class Board
         ApplyMove(applied);
         failReason = MoveError.None;
         return true;
+    }
+
+    internal bool HasLegalEnPassantCapture(Position epSquare, PieceColor mover)
+    {
+        foreach (var dx in new[] { -1, 1 })
+        {
+            var pawnSq = new Position(epSquare.x+dx,epSquare.y-1);
+            if (!pawnSq.IsOnBoard) continue;
+            var p = PieceAt(pawnSq);
+            if (p.Type != PieceType.Pawn || p.Color != mover.Other()) continue;
+
+            var victimSq = new Position(epSquare.x,epSquare.y-1);
+            if (!victimSq.IsOnBoard) continue;
+
+            var copy = Clone();
+            copy.SetPieceAt(victimSq,new(PieceType.None,PieceColor.White));
+            copy.SetPieceAt(pawnSq,new(PieceType.None,PieceColor.White));
+            copy.SetPieceAt(epSquare,new(PieceType.Pawn,mover.Other()));
+
+            var king = copy.FindKing(mover.Other());
+            if (king is null) continue;
+            if (!MoveGeneration.IsSquareAttacked(copy,king.Value,mover))
+                return true;
+        }
+        return false;
     }
 
     private void ClearCastleRight(PieceColor color, Position square)

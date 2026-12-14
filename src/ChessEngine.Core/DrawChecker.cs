@@ -83,53 +83,59 @@ internal static class DrawChecker
     
     private static bool HasMatingMaterial(Board b, PieceColor color)
     {
-        int knights = 0;
-        bool hasLightBishop = false, hasDarkBishop = false;
-
         foreach (var pos in b.PiecesRemaining(color))
         {
-            var piece = b.PieceAt(pos);
-            switch (piece.Type)
-            {
-                case PieceType.Pawn:
-                case PieceType.Rook:
-                case PieceType.Queen:
-                    return true;
-                case PieceType.Knight:
-                    knights++;
-                    break;
-                case PieceType.Bishop:
-                    if (pos.IsLightSquare()) hasLightBishop = true;
-                    else hasDarkBishop = true;
-                    break;
-            }
+            var t = b.PieceAt(pos).Type;
+            if (t is PieceType.Pawn or PieceType.Rook or PieceType.Queen) return true;
         }
 
-        if (knights > 0)
+        int myKnights = 0, myBishops = 0;
+        bool myLight = false, myDark = false;
+        foreach (var pos in b.PiecesRemaining(color))
         {
-            if (knights > 1) return true;
-            bool opponentCanBlock = false;
-            foreach (var pos in b.PiecesRemaining(color.Other()))
+            var t = b.PieceAt(pos).Type;
+            if (t == PieceType.Knight) myKnights++;
+            if (t == PieceType.Bishop)
             {
-                var t = b.PieceAt(pos).Type;
-                if (t is PieceType.Pawn or PieceType.Knight or PieceType.Bishop or PieceType.Rook)
-                    opponentCanBlock = true;
+                myBishops++;
+                if (pos.IsLightSquare()) myLight = true;
+                else myDark = true;
             }
-            return opponentCanBlock;
+        }
+        
+        bool opponentHasSupport = false;
+        foreach (var pos in b.PiecesRemaining(color.Other()))
+        {
+            var t = b.PieceAt(pos).Type;
+            if (t is PieceType.Pawn or PieceType.Knight or PieceType.Bishop or PieceType.Rook)
+                opponentHasSupport = true;
         }
 
-        if (hasLightBishop || hasDarkBishop)
+        if (myKnights > 0)
         {
-            if (hasLightBishop && hasDarkBishop) return true;
+            int myPieces = b.PiecesRemaining(color).Count();
+            return !(myPieces <= 2 && !opponentHasSupport);
+        }
 
-            bool opponentHasBlocking = false;
-            foreach (var pos in b.PiecesRemaining(color.Other()))
+        if (myBishops > 0)
+        {
+            bool anyLight = false, anyDark = false, anyPawn = false, anyKnight = false;
+            foreach (var c in new[] { PieceColor.White, PieceColor.Black })
             {
-                var t = b.PieceAt(pos).Type;
-                if (t is PieceType.Pawn or PieceType.Knight or PieceType.Bishop or PieceType.Rook)
-                    opponentHasBlocking = true;
+                foreach (var pos in b.PiecesRemaining(c))
+                {
+                    var t = b.PieceAt(pos).Type;
+                    if (t == PieceType.Bishop)
+                    {
+                        if (pos.IsLightSquare()) anyLight = true;
+                        else anyDark = true;
+                    }
+                    if (t == PieceType.Pawn) anyPawn = true;
+                    if (t == PieceType.Knight) anyKnight = true;
+                }
             }
-            return opponentHasBlocking;
+            bool allBishopsSameColor = !(anyLight && anyDark);
+            return !(allBishopsSameColor && !anyPawn && !anyKnight);
         }
 
         return false;
