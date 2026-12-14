@@ -18,4 +18,4 @@ library:
 	cp src/ChessEngine.Core/bin/Release/netstandard2.1/ChessEngine.Core.dll publish/core/
 	cp src/ChessEngine.Core/bin/Release/netstandard2.1/ChessEngine.Core.xml publish/core/
 	
-	zip -r publish/ChessEngine.Core.zip publish/core/
+	cd publish/core && rm -f ../ChessEngine.Core.zip && zip -r ../ChessEngine.Core.zip .
