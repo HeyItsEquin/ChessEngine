@@ -104,6 +104,7 @@ internal static class Fen
             return false;
         var ep = b.EnPassantTarget.Value;
         var pusher = ep.y == 6 ? PieceColor.Black : PieceColor.White;
+        if (pusher == b.SideToMove) return false;
         return b.HasLegalEnPassantCapture(ep,pusher);
     }
     

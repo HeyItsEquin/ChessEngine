@@ -15,16 +15,14 @@ internal sealed class LegalMoveSet(List<MoveInfo> moves)
     IReadOnlyList<MoveInfo> Moves { get; } = moves;
     public bool TryGet(Position from, Position to, PieceType? promo, out MoveInfo info)
     {
-        try
+        var m = new Move { From = from, To = to, Promotion = promo ?? PieceType.None };
+        foreach (var candidate in Moves)
         {
-            Move m = new() { From = from, To = to, Promotion = promo ?? PieceType.None };
-            info = Moves.First((info) => info.Move == m);
+            if (candidate.Move != m) continue;
+            info = candidate;
             return true;
         }
-        catch (Exception)
-        {
-            info = default;
-            return false;
-        }
+        info = default;
+        return false;
     }
 }

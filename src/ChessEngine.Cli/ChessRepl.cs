@@ -103,7 +103,11 @@ public class ChessRepl : Repl
             if (res.Result == ResultType.ShouldExit) Exit();
             
             if (res.NewEngine is not null)
+            {
                 game = res.NewEngine;
+                threefoldDrawDeclined = false;
+                fiftyMoveDrawDeclined = false;
+            }
             
             var outStr = res.Result == ResultType.Failure ? res.Message.Colored(SemanticColor.Error) : res.Message;
             

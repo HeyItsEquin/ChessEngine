@@ -5,11 +5,11 @@ internal class Board
     private Piece[] field = new Piece[64];
     
     public PieceColor SideToMove { get; internal set; } = PieceColor.White;
-    public Position? EnPassantTarget { get; set; }
-    public bool WhiteKingSideCastle { get; set; } = true;
-    public bool WhiteQueenSideCastle { get; set; } = true;
-    public bool BlackKingSideCastle { get; set; } = true;
-    public bool BlackQueenSideCastle { get; set; } = true;
+    public Position? EnPassantTarget { get; internal set; }
+    public bool WhiteKingSideCastle { get; internal set; } = true;
+    public bool WhiteQueenSideCastle { get; internal set; } = true;
+    public bool BlackKingSideCastle { get; internal set; } = true;
+    public bool BlackQueenSideCastle { get; internal set; } = true;
     
     public int HalfMoves { get; internal set; } = 0;
     public int Moves { get; internal set; } = 1;

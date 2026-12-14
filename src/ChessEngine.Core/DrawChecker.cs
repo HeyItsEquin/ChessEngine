@@ -5,9 +5,7 @@ internal enum DrawType
     None,
     Stalemate,
     InsufficientMaterial,
-    ThreefoldRepitition,
     FivefoldRepitition,
-    FiftyMoveRule,
     SeventyFiveMoveRule
 }
 internal static class DrawChecker
@@ -59,9 +57,7 @@ internal static class DrawChecker
     {
         DrawType.Stalemate => "Stalemate",
         DrawType.InsufficientMaterial => "Insufficient Material",
-        DrawType.ThreefoldRepitition => "Threefold Repetition",
         DrawType.FivefoldRepitition => "Fivefold Repetition",
-        DrawType.FiftyMoveRule => "Fifty move rule",
         DrawType.SeventyFiveMoveRule => "Seventy-five move rule",
         _ => "Unknown"
     };
