@@ -126,7 +126,7 @@ internal class MoveGeneration
             if (target.Type == PieceType.None)
                 moves.Add(new MoveInfo { Move = new() { From = from, To = to }, PieceType = piece.Type, PieceColor = piece.Color });
             else if (target.Color != piece.Color)
-                moves.Add(new MoveInfo { Move = new() { From = from, To = to }, PieceType = piece.Type, CapturedType = target.Type, CaptureColor = target.Color, CaptureSquare = to });
+                moves.Add(new MoveInfo { Move = new() { From = from, To = to }, PieceType = piece.Type, PieceColor = piece.Color, CapturedType = target.Type, CaptureColor = target.Color, CaptureSquare = to });
         }
     }
 
@@ -230,16 +230,12 @@ internal class MoveGeneration
 
     private static void AddCastleMoves(Board b, List<MoveInfo> moves, Position from, Piece piece)
     {
-        bool isWhite = piece.Color == PieceColor.White;
-        int homeRank = isWhite ? 1 : 8;
-
+        var homeRank = piece.Color.HomeRank(PieceType.King);
         if (from.x != 5 || from.y != homeRank) return;
-
-        var opponent = isWhite ? PieceColor.Black : PieceColor.White;
 
         if (IsInCheck(b, piece.Color)) return;
 
-        bool kingSideRight = isWhite ? b.WhiteKingSideCastle : b.BlackKingSideCastle;
+        bool kingSideRight = piece.Color == PieceColor.White ? b.WhiteKingSideCastle : b.BlackKingSideCastle;
         if (kingSideRight)
         {
             var rFrom = new Position(8,homeRank);
@@ -247,10 +243,11 @@ internal class MoveGeneration
             var kTo = new Position(7,homeRank);
 
             if (b.PieceAt(rFrom).Type == PieceType.Rook
+                && b.PieceAt(rFrom).Color == piece.Color
                 && b.IsEmpty(transit)
                 && b.IsEmpty(kTo)
-                && !IsSquareAttacked(b,transit,opponent)
-                && !IsSquareAttacked(b,kTo,opponent))
+                && !IsSquareAttacked(b,transit,piece.Color.Other())
+                && !IsSquareAttacked(b,kTo,piece.Color.Other()))
             {
                 moves.Add(new MoveInfo
                 {
@@ -260,7 +257,7 @@ internal class MoveGeneration
                 });
             }
         }
-        bool queenSideRight = isWhite ? b.WhiteQueenSideCastle : b.BlackQueenSideCastle;
+        bool queenSideRight = piece.Color == PieceColor.White ? b.WhiteQueenSideCastle : b.BlackQueenSideCastle;
         if (queenSideRight)
         {
             var rFrom = new Position(1,homeRank);
@@ -269,11 +266,12 @@ internal class MoveGeneration
             var kTo = new Position(3,homeRank);
 
             if (b.PieceAt(rFrom).Type == PieceType.Rook
+                && b.PieceAt(rFrom).Color == piece.Color
                 && b.IsEmpty(bSquare)
                 && b.IsEmpty(transit)
                 && b.IsEmpty(kTo)
-                && !IsSquareAttacked(b,transit,opponent)
-                && !IsSquareAttacked(b,kTo,opponent))
+                && !IsSquareAttacked(b,transit,piece.Color.Other())
+                && !IsSquareAttacked(b,kTo,piece.Color.Other()))
             {
                 moves.Add(new MoveInfo
                 {

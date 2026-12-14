@@ -23,10 +23,38 @@ public enum ClaimableDrawType
     FiftyMoveRule
 }
 
-public static class GameOutcomeExtensions
+/// <summary>
+/// Extension methods for the various enums in <code>ChessEngine.Core</code>
+/// </summary>
+public static class EngineEnumExtensions
 {
+    /// <summary>
+    /// Converts a MoveError to a user-friendly string
+    /// </summary>
+    /// <returns>A user-friendly string representing the MoveError</returns>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when the MoveError is not a valid enum member
+    /// </exception>
+    public static string Describe(this MoveError err) => err switch
+    {
+        MoveError.None => "None",
+        MoveError.IllegalMove => "Illegal Move",
+        MoveError.InvalidUci => "Invalid UCI string",
+        MoveError.MissingPromotion => "Missing promotion specifier",
+        MoveError.GameNotRunning => "Game not running",
+        _ => throw new ArgumentOutOfRangeException(nameof(err))
+    };
+
+    /// <summary>
+    /// Converts a GameOutcome to a user-friendly string
+    /// </summary>
+    /// <returns>A user-friendly string representing the game outcome</returns>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when this GameOutcome is not a valid enum member
+    /// </exception>
     public static string Describe(this GameOutcome outcome) => outcome switch
     {
+        GameOutcome.None => "None",
         GameOutcome.Checkmate => "Checkmate",
         GameOutcome.Stalemate => "Stalemate",
         GameOutcome.DrawInsufficientMaterial => "Insufficient Material",
@@ -34,7 +62,46 @@ public static class GameOutcomeExtensions
         GameOutcome.DrawFivefoldRepetition => "Fivefold Repetition",
         GameOutcome.DrawFiftyMoveRule => "Fifty move rule",
         GameOutcome.DrawSeventyFiveMoveRule => "Seventy-five move rule",
-        _ => "??"
+        _ => throw new ArgumentOutOfRangeException(nameof(outcome))
+    };
+    
+    /// <summary>
+    /// Returns the name of the PieceColor
+    /// </summary>
+    /// <returns>The name of this PieceColor (either 'White' or 'Black')</returns>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when this PieceColor is not a valid enum member
+    /// </exception>
+    public static string Name(this PieceColor clr) => clr switch
+    {
+        PieceColor.White => "White",
+        PieceColor.Black => "Black",
+        _ => throw new ArgumentOutOfRangeException(nameof(clr))
+    };
+    
+    /// <summary>
+    /// Returns the opposite of this piece color (i.e., black if white, white if black)
+    /// </summary>
+    /// <returns>PieceColor.White if this is PieceColor.Black, PieceColor.Black if this is PieceColor.White</returns>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when this PieceColor is not a valid enum member
+    /// </exception>
+    public static PieceColor Other(this PieceColor clr) => clr switch
+    {
+        PieceColor.White => PieceColor.Black,
+        PieceColor.Black => PieceColor.White,
+        _ => throw new ArgumentOutOfRangeException(nameof(clr))
+    };
+
+    /// <summary>
+    /// Finds the proper home rank of a piece of this color
+    /// </summary>
+    /// <param name="piece">The type of piece to find the home rank for</param>
+    /// <returns>A number representing the home rank of a piece of this color and the specified type</returns>
+    public static int HomeRank(this PieceColor clr, PieceType piece) => piece switch
+    {
+        PieceType.Pawn => clr == PieceColor.White ? 2 : 7,
+        _ => clr == PieceColor.White ? 1 : 8
     };
 }
 
