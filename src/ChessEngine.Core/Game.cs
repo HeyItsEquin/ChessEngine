@@ -1,5 +1,3 @@
-using ChessEngine.Core.Pieces;
-
 namespace ChessEngine.Core;
 
 internal class Game
@@ -17,7 +15,7 @@ internal class Game
         Board.InitBoard();
         InGame = true;
         SeenBoards = [];
-        SeenBoards[FEN.GetPositionKey(Board)] = 1;
+        SeenBoards[Fen.GetPositionKey(Board)] = 1;
     }
 
     public void EndGame() => InGame = false;
@@ -44,7 +42,7 @@ internal class Game
     
     private void AddSeenBoardState()
     {
-        var currentState = FEN.GetPositionKey(Board);
+        var currentState = Fen.GetPositionKey(Board);
         if (SeenBoards.ContainsKey(currentState))
             SeenBoards[currentState]++;
         else
@@ -55,7 +53,7 @@ internal class Game
     {
         Board = b;
         SeenBoards = [];
-        SeenBoards[FEN.GetPositionKey(b)] = 1;
+        SeenBoards[Fen.GetPositionKey(b)] = 1;
     }
 
     public void DrawBoard()

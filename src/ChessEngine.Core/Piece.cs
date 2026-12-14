@@ -1,4 +1,4 @@
-namespace ChessEngine.Core.Pieces;
+namespace ChessEngine.Core;
 
 public enum PieceColor { White, Black }
 public enum PieceType { None, Pawn, Knight, Bishop, Rook, Queen, King }

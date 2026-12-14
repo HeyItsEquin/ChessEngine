@@ -1,6 +1,5 @@
 using ChessEngine.Cli.Infrastructure;
 using ChessEngine.Core;
-using ChessEngine.Core.Pieces;
 
 namespace ChessEngine.Cli;
 

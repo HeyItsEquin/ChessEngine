@@ -1,5 +1,3 @@
-using ChessEngine.Core.Pieces;
-
 namespace ChessEngine.Core;
 
 public enum GameStatus
@@ -27,7 +25,7 @@ public enum ClaimableDrawType
 
 public static class GameOutcomeExtensions
 {
-    public static string ToString(this GameOutcome outcome) => outcome switch
+    public static string Describe(this GameOutcome outcome) => outcome switch
     {
         GameOutcome.Checkmate => "Checkmate",
         GameOutcome.Stalemate => "Stalemate",
@@ -72,7 +70,7 @@ public sealed class Engine
     {
         var g = new Game();
         g.StartDeferred();
-        g.UseBoard(FEN.Parse(fen));
+        g.UseBoard(Core.Fen.Parse(fen));
         var engine = new Engine(g)
         {
             Status = GameStatus.Running
@@ -87,7 +85,7 @@ public sealed class Engine
         catch (FenParseException) { engine = null; return false; }
     }
 
-    public string Fen => FEN.GetFen(_game.Board);
+    public string Fen => Core.Fen.GetFen(_game.Board);
 
     public GameStatus Status { get; private set; } = GameStatus.NotStarted;
     public GameOutcome Outcome { get; private set; } = GameOutcome.None;

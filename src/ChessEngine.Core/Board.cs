@@ -1,5 +1,3 @@
-using ChessEngine.Core.Pieces;
-
 namespace ChessEngine.Core;
 
 internal class Board
@@ -40,7 +38,7 @@ internal class Board
 
     public void InitBoard()
     {
-        var b = FEN.Parse("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
+        var b = Fen.Parse("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
         field = b.field;
         SideToMove = b.SideToMove;
         EnPassantTarget = b.EnPassantTarget;

@@ -1,7 +1,6 @@
 using ChessEngine.Cli.Infrastructure;
 using ChessEngine.Core;
 using ChessEngine.Cli.Utils;
-using ChessEngine.Core.Pieces;
 using Pastel;
 
 namespace ChessEngine.Cli;
@@ -37,7 +36,7 @@ public class ChessRepl : Repl
             if (game.Outcome == GameOutcome.Checkmate)
                 WriteLine("Checkmate!");
             else
-                WriteLine($"It's a draw! {game.Outcome}");
+                WriteLine($"It's a draw! {game.Outcome.Describe()}");
 
             game = null;
         }

@@ -1,5 +1,3 @@
-using ChessEngine.Core.Pieces;
-
 namespace ChessEngine.Core;
 
 internal class MoveGeneration

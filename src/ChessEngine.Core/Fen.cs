@@ -1,5 +1,4 @@
 using System.Text.RegularExpressions;
-using ChessEngine.Core.Pieces;
 
 namespace ChessEngine.Core;
 
@@ -14,7 +13,7 @@ internal readonly record struct FenState(
 
 public class FenParseException(string msg = "") : Exception(msg) { }
 
-internal static class FEN
+internal static class Fen
 {
     internal static string GetRank(int rank, Board b)
     {

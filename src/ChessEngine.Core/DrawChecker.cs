@@ -1,5 +1,3 @@
-using ChessEngine.Core.Pieces;
-
 namespace ChessEngine.Core;
 
 internal enum DrawType
@@ -48,7 +46,7 @@ internal static class DrawChecker
 
     private static bool IsThreefoldRepitition(Game g)
     {
-        var current = FEN.GetPositionKey(g.Board);
+        var current = Fen.GetPositionKey(g.Board);
         if (g.SeenBoards.TryGetValue(current,out var count))
             return count >= 3;
         else
@@ -56,7 +54,7 @@ internal static class DrawChecker
     }
     private static bool IsFivefoldRepitition(Game g)
     {
-        var current = FEN.GetPositionKey(g.Board);
+        var current = Fen.GetPositionKey(g.Board);
         if (g.SeenBoards.TryGetValue(current,out var count))
             return count >= 5;
         else
