@@ -7,4 +7,32 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
 
+  <PropertyGroup>
+    <UnityPackageDirectory>$(MSBuildProjectDirectory)/unity</UnityPackageDirectory>
+    <UnityPackageName>org.equin.chessengine</UnityPackageName>
+    <UnityPackageDisplayName>Chess Engine</UnityPackageDisplayName>
+    <UnityPackageDescription>It's a Chess Engine, you can get a bot too eventually, yay</UnityPackageDescription>
+    <UnityPackageAuthor>HeyItsEquin</UnityPackageAuthor>
+    <UnityPackageUnityVersion>2021.3</UnityPackageUnityVersion>
+    <UnityPackageDocumentationUrl>https://github.com/HeyItsEquin/ChessEngine</UnityPackageDocumentationUrl>
+  </PropertyGroup>
+
+  <Target Name="GenerateUnityPackageManifest" BeforeTargets="Build">
+    <Error Condition="'$(Version)' == ''" Text="No Version found. Set &lt;Version&gt; in Directory.Build.props before building." />
+    <MakeDir Directories="$(UnityPackageDirectory)" />
+    <PropertyGroup>
+      <UnityPackageManifest>{
+  "name": "$(UnityPackageName)",
+  "version": "$(Version)",
+  "displayName": "$(UnityPackageDisplayName)",
+  "description": "$(UnityPackageDescription)",
+  "unity": "$(UnityPackageUnityVersion)",
+  "author": "$(UnityPackageAuthor)",
+  "documentationUrl": "$(UnityPackageDocumentationUrl)"
+}
+</UnityPackageManifest>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(UnityPackageDirectory)/package.json" Lines="$(UnityPackageManifest)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+  </Target>
+
 </Project>

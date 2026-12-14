@@ -1,0 +1,283 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>ChessEngine.Core</name>
+    </assembly>
+    <members>
+        <member name="T:ChessEngine.Core.GameStatus">
+            <summary>
+            The status of the current engine
+            </summary>
+        </member>
+        <member name="T:ChessEngine.Core.GameOutcome">
+            <summary>
+            The outcome of the current engine's game, if the game is not over, the proper value is None
+            </summary>
+        </member>
+        <member name="T:ChessEngine.Core.ClaimableDrawType">
+            <summary>
+            Draws that can be claimed rather than automatically force the game to end
+            </summary>
+        </member>
+        <member name="T:ChessEngine.Core.EngineEnumExtensions">
+            <summary>
+            Extension methods for the various enums in <code>ChessEngine.Core</code>
+            </summary>
+        </member>
+        <member name="M:ChessEngine.Core.EngineEnumExtensions.Describe(ChessEngine.Core.MoveError)">
+            <summary>
+            Converts a MoveError to a user-friendly string
+            </summary>
+            <returns>A user-friendly string representing the MoveError</returns>
+            <exception cref="T:System.ArgumentOutOfRangeException">
+            Thrown when the MoveError is not a valid enum member
+            </exception>
+        </member>
+        <member name="M:ChessEngine.Core.EngineEnumExtensions.Describe(ChessEngine.Core.GameOutcome)">
+            <summary>
+            Converts a GameOutcome to a user-friendly string
+            </summary>
+            <returns>A user-friendly string representing the game outcome</returns>
+            <exception cref="T:System.ArgumentOutOfRangeException">
+            Thrown when this GameOutcome is not a valid enum member
+            </exception>
+        </member>
+        <member name="M:ChessEngine.Core.EngineEnumExtensions.GetName(ChessEngine.Core.PieceColor)">
+            <summary>
+            Returns the name of this color
+            </summary>
+            <returns>The name of this PieceColor (either 'White' or 'Black')</returns>
+            <exception cref="T:System.ArgumentOutOfRangeException">
+            Thrown when this PieceColor is not a valid enum member
+            </exception>
+        </member>
+        <member name="M:ChessEngine.Core.EngineEnumExtensions.Other(ChessEngine.Core.PieceColor)">
+            <summary>
+            Returns the opposite of this piece color (i.e., black if white, white if black)
+            </summary>
+            <returns>PieceColor.White if this is PieceColor.Black, PieceColor.Black if this is PieceColor.White</returns>
+            <exception cref="T:System.ArgumentOutOfRangeException">
+            Thrown when this PieceColor is not a valid enum member
+            </exception>
+        </member>
+        <member name="M:ChessEngine.Core.EngineEnumExtensions.HomeRank(ChessEngine.Core.PieceColor,ChessEngine.Core.PieceType)">
+            <summary>
+            Finds the proper home rank of a piece of this color
+            </summary>
+            <param name="piece">The type of piece to find the home rank for</param>
+            <returns>A number representing the home rank of a piece of this color and the specified type</returns>
+        </member>
+        <member name="T:ChessEngine.Core.MoveOutcome">
+            <summary>
+            A result type representing the outcome of an attempted move
+            </summary>
+        </member>
+        <member name="P:ChessEngine.Core.MoveOutcome.Success">
+            <summary>
+            Whether or not the move succeeded
+            </summary>
+        </member>
+        <member name="P:ChessEngine.Core.MoveOutcome.Applied">
+            <summary>
+            The move that the engine actually applied, if applicable
+            </summary>
+            <value>A MoveInfo struct representing the move that the engine applied, or null if the move failed</value>
+        </member>
+        <member name="P:ChessEngine.Core.MoveOutcome.Reason">
+            <summary>
+            If the move failed to apply, the general reason why
+            </summary>
+            <value>A MoveError value representing the general reason the move failed to apply, is IllegalMove for a generic error</value>
+        </member>
+        <member name="M:ChessEngine.Core.MoveOutcome.op_Implicit(ChessEngine.Core.MoveOutcome)~System.Boolean">
+            <summary>
+            Implicit boolean cast, to allow for the following pattern:
+            <code>if (TryGetX()) { // Do something... }</code>
+            </summary>
+        </member>
+        <member name="T:ChessEngine.Core.FenParseException">
+            <summary>
+            Thrown whenever an FEN string was invalid in some way
+            </summary>
+        </member>
+        <member name="M:ChessEngine.Core.FenParseException.#ctor(System.String)">
+            <summary>
+            Thrown whenever an FEN string was invalid in some way
+            </summary>
+        </member>
+        <member name="T:ChessEngine.Core.UCIParseException">
+            <summary>
+            An exception to be thrown when a uci string is invalid in some way
+            </summary>
+        </member>
+        <member name="M:ChessEngine.Core.UCIParseException.#ctor(System.String)">
+            <summary>
+            An exception to be thrown when a uci string is invalid in some way
+            </summary>
+        </member>
+        <member name="T:ChessEngine.Core.MoveError">
+            <summary>
+            Possible issues that could arise when attempting a move
+            </summary>
+        </member>
+        <member name="F:ChessEngine.Core.MoveError.None">
+            <summary>
+            Nothing went wrong, the move completed successfully
+            </summary>
+        </member>
+        <member name="F:ChessEngine.Core.MoveError.IllegalMove">
+            <summary>
+            The Move was illegal for some reason
+            </summary>
+        </member>
+        <member name="F:ChessEngine.Core.MoveError.InvalidUci">
+            <summary>
+            The provided UCI string was not valid
+            </summary>
+        </member>
+        <member name="F:ChessEngine.Core.MoveError.MissingPromotion">
+            <summary>
+            The move was missing a promotion declaration
+            </summary>
+        </member>
+        <member name="F:ChessEngine.Core.MoveError.GameNotRunning">
+            <summary>
+            A move was attempted while there was no running game
+            </summary>
+        </member>
+        <member name="T:ChessEngine.Core.MoveType">
+            <summary>
+            Types of moves that can be made (i.e., en passant, promotion, etc.)
+            </summary>
+        </member>
+        <member name="F:ChessEngine.Core.MoveType.Normal">
+            <summary>
+            A normal move
+            </summary>
+        </member>
+        <member name="F:ChessEngine.Core.MoveType.DoublePawnPush">
+            <summary>
+            A pawn moving two squares from its home rank
+            </summary>
+        </member>
+        <member name="F:ChessEngine.Core.MoveType.EnPassant">
+            <summary>
+            A pawn capturing another pawn that just moved two squares past it
+            </summary>
+        </member>
+        <member name="F:ChessEngine.Core.MoveType.CastleKingSide">
+            <summary>
+            A castle on the King's side
+            </summary>
+        </member>
+        <member name="F:ChessEngine.Core.MoveType.CastleQueenSide">
+            <summary>
+            A castle on the Queen's side
+            </summary>
+        </member>
+        <member name="F:ChessEngine.Core.MoveType.Promotion">
+            <summary>
+            A pawn promoting to another piece
+            </summary>
+        </member>
+        <member name="T:ChessEngine.Core.Move">
+            <summary>
+            A structure representing the geometry of a move to be passed to the engine
+            </summary>
+        </member>
+        <member name="P:ChessEngine.Core.Move.From">
+            <summary>
+            The position to start from (where the piece currently is)
+            </summary>
+        </member>
+        <member name="P:ChessEngine.Core.Move.To">
+            <summary>
+            The position to end at (where the piece is moving to)
+            </summary>
+        </member>
+        <member name="P:ChessEngine.Core.Move.Promotion">
+            <summary>
+            What to promote a pawn to, if the move is a promotion
+            </summary>
+        </member>
+        <member name="P:ChessEngine.Core.Move.Uci">
+            <summary>
+            Returns a string representing the UCI notation for the current move
+            </summary>
+        </member>
+        <member name="M:ChessEngine.Core.Move.FromUCI(System.String)">
+            <summary>
+            Converts a UCI string to a Move object
+            </summary>
+            <param name="uci">The UCI string that represents the move information</param>
+            <returns>The corresponding Move for the input string</returns>
+            <exception cref="T:ChessEngine.Core.UCIParseException">
+            Thrown when the provided string does not represent a move in UCI notation
+            </exception>
+        </member>
+        <member name="M:ChessEngine.Core.Move.IsUCI(System.String)">
+            <summary>
+            Determines whether a string is valid UCI notation
+            </summary>
+            <param name="uci">The string to check</param>
+            <returns>Whether or not the string is valid UCI</returns>
+        </member>
+        <member name="T:ChessEngine.Core.MoveInfo">
+            <summary>
+            A structure representing a move that the engine can use <br/>
+            The Move struct represents the geometry of a move (what the move looks like),
+            this represents the proper information regarding that move
+            </summary>
+        </member>
+        <member name="P:ChessEngine.Core.MoveInfo.Move">
+            <summary>
+            The move geometry that this object references
+            </summary>
+        </member>
+        <member name="P:ChessEngine.Core.MoveInfo.From">
+            <summary>
+            The From position of the referenced move
+            </summary>
+        </member>
+        <member name="P:ChessEngine.Core.MoveInfo.To">
+            <summary>
+            The To position of the referenced move
+            </summary>
+        </member>
+        <member name="P:ChessEngine.Core.MoveInfo.PieceType">
+            <summary>
+            The PieceType of the piece that this move operates on
+            </summary>
+        </member>
+        <member name="P:ChessEngine.Core.MoveInfo.PieceColor">
+            <summary>
+            The PieceColor of the piece that this move operates on
+            </summary>
+        </member>
+        <member name="P:ChessEngine.Core.MoveInfo.Type">
+            <summary>
+            The type of this move
+            </summary>
+        </member>
+        <member name="P:ChessEngine.Core.MoveInfo.CapturedType">
+            <summary>
+            The PieceType of the piece captured by this move, or PieceType.None if nothing was captured
+            </summary>
+        </member>
+        <member name="P:ChessEngine.Core.MoveInfo.CaptureColor">
+            <summary>
+            The PieceColor of the piece captured by this move, defaults to PieceColor.White if nothing was captured
+            </summary>
+        </member>
+        <member name="P:ChessEngine.Core.MoveInfo.CaptureSquare">
+            <summary>
+            The square that the piece this move captured existed on, or null if nothing was captured
+            </summary>
+        </member>
+        <member name="P:ChessEngine.Core.MoveInfo.PromotionType">
+            <summary>
+            The PieceType this move promotes a pawn to, or PieceType.None if this move is not a promotion
+            </summary>
+        </member>
+    </members>
+</doc>
