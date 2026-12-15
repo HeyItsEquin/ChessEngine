@@ -141,6 +141,9 @@ public readonly record struct MoveOutcome
     public static implicit operator bool(MoveOutcome outcome) => outcome.Success;
 }
 
+/// <summary>
+/// The Chess Engine. This is the class you will use to interact with the API and run a game
+/// </summary>
 public sealed class Engine
 {
     private readonly Game _game;
