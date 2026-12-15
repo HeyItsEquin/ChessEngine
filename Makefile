@@ -31,3 +31,6 @@ library: package
 	
 npm: package
 	cd src/ChessEngine.Core/unity && npm publish
+	
+test:
+	dotnet test tests/ChessEngine.Tests/ChessEngine.Tests.csproj
