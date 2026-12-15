@@ -1,6 +1,6 @@
 {
   "name": "org.equin.chessengine",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "displayName": "Chess Engine",
   "description": "It's a Chess Engine, you can get a bot too eventually, yay",
   "unity": "2021.3",
@@ -22,7 +22,14 @@
     "game-development"
   ],
   "files": [
-    "Runtime/"
+    "Runtime/",
+    "Runtime.meta",
+    "LICENSE.md",
+    "LICENSE.md.meta",
+    "package.json.meta",
+    "Runtime/Plugins.meta",
+    "Runtime/ChessEngine.Core.dll.meta",
+    "Runtime/ChessEngine.Core.xml.meta"
   ],
   "documentationUrl": "https://github.com/HeyItsEquin/ChessEngine"
 }

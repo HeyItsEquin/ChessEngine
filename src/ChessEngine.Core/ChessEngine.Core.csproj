@@ -50,7 +50,14 @@
     "game-development"
   ],
   "files": [
-    "Runtime/"
+    "Runtime/",
+    "Runtime.meta",
+    "LICENSE.md",
+    "LICENSE.md.meta",
+    "package.json.meta",
+    "Runtime/Plugins.meta",
+    "Runtime/ChessEngine.Core.dll.meta",
+    "Runtime/ChessEngine.Core.xml.meta"
   ],
   "documentationUrl": "$(UnityPackageDocumentationUrl)"
 }

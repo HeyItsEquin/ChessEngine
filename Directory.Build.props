@@ -5,6 +5,6 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <LangVersion>latest</LangVersion>
         <InvariantGlobalization>true</InvariantGlobalization>
-        <Version>0.4.2</Version>
+        <Version>0.4.3</Version>
     </PropertyGroup>
 </Project>
