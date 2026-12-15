@@ -29,5 +29,5 @@ library: package
 	
 	cd publish/core && rm -f ../ChessEngine.Core.zip && zip -r ../ChessEngine.Core.zip .
 	
-libpublish: package
+npm: package
 	cd src/ChessEngine.Core/unity && npm publish
