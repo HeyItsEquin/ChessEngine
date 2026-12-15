@@ -25,22 +25,17 @@ dotnet run
 ```
 
 ## Using in Unity
-The `ChessEngine.Core` library is published as a Unity package, so it can be installed
-straight from the Package Manager without copying any DLLs around.
+The `ChessEngine.Core` library is published as a Unity package, so it can be installed from the package manager
+directly (and now it's on npm so you get easy updates!)
 
-To install it, open **Window > Package Manager**, click the **+** button and choose
-**Add package from git URL**, then paste:
-```
-git+https://github.com/HeyItsEquin/ChessEngine.git?path=/src/ChessEngine.Core/unity#v0.4.2
-```
-You can also add it to `Packages/manifest.json` by hand:
-```json
-{
-  "dependencies": {
-    "org.equin.chessengine": "git+https://github.com/HeyItsEquin/ChessEngine.git?path=/src/ChessEngine.Core/unity#v0.4.2"
-  }
-}
-```
+To install it, open **Project Settings -> Package Manager -> Scoped Registried -> Add (+)**:
+- Name: npm
+- URL: https://registry.npmjs.org
+- Scope: org.equin
+
+Save, then open **Window -> Package Manager -> My Registries -> org.equin.chessengine -> Install**
+
+You've got the library! You can update via the package manager GUI too, yay :3
 
 ## Technologies
   - Built with .NET Framework 10.0/C#
