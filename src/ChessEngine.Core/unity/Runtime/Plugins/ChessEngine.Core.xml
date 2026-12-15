@@ -95,6 +95,11 @@
             <code>if (TryGetX()) { // Do something... }</code>
             </summary>
         </member>
+        <member name="T:ChessEngine.Core.Engine">
+            <summary>
+            The Chess Engine. This is the class you will use to interact with the API and run a game
+            </summary>
+        </member>
         <member name="T:ChessEngine.Core.FenParseException">
             <summary>
             Thrown whenever an FEN string was invalid in some way
