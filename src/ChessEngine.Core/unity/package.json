@@ -5,5 +5,24 @@
   "description": "It's a Chess Engine, you can get a bot too eventually, yay",
   "unity": "2021.3",
   "author": "HeyItsEquin",
+  "license": "MIT",
+  "homepage": "https://github.com/HeyItsEquin/ChessEngine",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/HeyItsEquin/ChessEngine.git",
+    "directory": "src/ChessEngine.Core/unity"
+  },
+  "bugs": {
+    "url": "https://github.com/HeyItsEquin/ChessEngine/issues"
+  },
+  "keywords": [
+    "chess",
+    "chess-engine",
+    "unity",
+    "game-development"
+  ],
+  "files": [
+    "Runtime/"
+  ],
   "documentationUrl": "https://github.com/HeyItsEquin/ChessEngine"
 }

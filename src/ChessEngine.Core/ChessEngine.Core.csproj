@@ -15,6 +15,11 @@
     <UnityPackageAuthor>HeyItsEquin</UnityPackageAuthor>
     <UnityPackageUnityVersion>2021.3</UnityPackageUnityVersion>
     <UnityPackageDocumentationUrl>https://github.com/HeyItsEquin/ChessEngine</UnityPackageDocumentationUrl>
+    <UnityPackageLicense>MIT</UnityPackageLicense>
+    <UnityPackageHomepage>https://github.com/HeyItsEquin/ChessEngine</UnityPackageHomepage>
+    <UnityPackageRepositoryUrl>git+https://github.com/HeyItsEquin/ChessEngine.git</UnityPackageRepositoryUrl>
+    <UnityPackageRepositoryDirectory>src/ChessEngine.Core/unity</UnityPackageRepositoryDirectory>
+    <UnityPackageBugsUrl>https://github.com/HeyItsEquin/ChessEngine/issues</UnityPackageBugsUrl>
   </PropertyGroup>
 
   <Target Name="GenerateUnityPackageManifest" BeforeTargets="Build">
@@ -28,6 +33,25 @@
   "description": "$(UnityPackageDescription)",
   "unity": "$(UnityPackageUnityVersion)",
   "author": "$(UnityPackageAuthor)",
+  "license": "$(UnityPackageLicense)",
+  "homepage": "$(UnityPackageHomepage)",
+  "repository": {
+    "type": "git",
+    "url": "$(UnityPackageRepositoryUrl)",
+    "directory": "$(UnityPackageRepositoryDirectory)"
+  },
+  "bugs": {
+    "url": "$(UnityPackageBugsUrl)"
+  },
+  "keywords": [
+    "chess",
+    "chess-engine",
+    "unity",
+    "game-development"
+  ],
+  "files": [
+    "Runtime/"
+  ],
   "documentationUrl": "$(UnityPackageDocumentationUrl)"
 }
 </UnityPackageManifest>
