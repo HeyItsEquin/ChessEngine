@@ -3,7 +3,6 @@ Little backstory, a friend is making a chess-based game and wanted to have his p
 Stockfish can't even play lower than 1500. So I decided that I would just make my own, and that's where this came from.
 
 ## Requirements
-  - You must have the .NET framework 10.0 installed on your system
   - For the app to work properly, it has to be run in a terminal emulator that supports 16-bit true color (this is PowerShell on Win10, Windows Terminal on Win11, or basically any terminal emulator on Linux)
 
 ## How To Play
@@ -14,6 +13,7 @@ For example: `move e2e4` or `move e7e8q` (to promote to a queen) <br>
 You can type `quit`, `e`, `exit`, or `q` to exit the application at any time <br>
 
 ## Building from source
+Requires the .NET 10 SDK
 ```
 # Clone the repo
 git clone https://github.com/HeyItsEquin/ChessEngine.git && cd ChessEngine
@@ -23,6 +23,8 @@ dotnet build
 # OR
 dotnet run
 ```
+
+To produce the same release binaries that are on the Releases page, run `make publish` (requires the .NET 10 SDK as well).
 
 ## Using in Unity
 The `ChessEngine.Core` library is published as a Unity package, so it can be installed from the package manager
@@ -38,7 +40,7 @@ Save, then open **Window -> Package Manager -> My Registries -> org.equin.chesse
 You've got the library! You can update via the package manager GUI too, yay :3
 
 ## Technologies
-  - Built with .NET Framework 10.0/C#
+  - Built with .NET 10/C#
 
 ## Third-Party Libraries
 This project uses [Pastel](https://github.com/adamralph/pastel),
