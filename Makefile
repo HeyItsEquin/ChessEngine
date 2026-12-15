@@ -28,3 +28,6 @@ library: package
 	cp $(CORE_OUTPUT)/ChessEngine.Core.xml publish/core/
 	
 	cd publish/core && rm -f ../ChessEngine.Core.zip && zip -r ../ChessEngine.Core.zip .
+	
+libpublish: package
+	cd src/ChessEngine.Core/unity && npm publish
