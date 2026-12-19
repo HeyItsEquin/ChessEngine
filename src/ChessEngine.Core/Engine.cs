@@ -1,3 +1,4 @@
+#pragma warning disable CS1591
 namespace ChessEngine.Core;
 
 /// <summary>
@@ -103,8 +104,9 @@ public static class EngineEnumExtensions
     };
 
     /// <summary>
-    /// Finds the proper home rank of a piece of this color
+    /// Finds the proper home rank of a piece of the specified color
     /// </summary>
+    /// <param name="clr">The color of the piece</param>=
     /// <param name="piece">The type of piece to find the home rank for</param>
     /// <returns>A number representing the home rank of a piece of this color and the specified type</returns>
     public static int HomeRank(this PieceColor clr, PieceType piece) => piece switch
@@ -149,9 +151,12 @@ public sealed class Engine
     private readonly Game _game;
 
     private Engine(Game game) => _game = game;
-
+    
     internal Board Board => _game.Board;
 
+    /// <summary>
+    /// Creates a new engine with a running game
+    /// </summary>
     public static Engine CreateNewGame()
     {
         var g = new Game();
@@ -163,6 +168,10 @@ public sealed class Engine
         return engine;
     }
     
+    /// <summary>
+    /// Creates a new engine with an initial board state represented by an FEN string
+    /// </summary>
+    /// <param name="fen">The FEN string that represents the initial board state</param>
     public static Engine CreateFromFen(string fen)
     {
         var g = new Game();
@@ -176,27 +185,61 @@ public sealed class Engine
         return engine;
     }
     
+    /// <summary>
+    /// Attempts to create a new Engine with an initial board state represented by an FEN string
+    /// </summary>
+    /// <param name="fen">The FEN string that represents the initial board state</param>
+    /// <param name="engine">An out parameter that is set to the resulting engine, or null if the operation failed</param>
     public static bool TryCreateFromFen(string fen, out Engine? engine)
     {
         try { engine = CreateFromFen(fen); return true; }
         catch (FenParseException) { engine = null; return false; }
     }
 
+    /// <summary>
+    /// Converts the current board state into a string in FEN format
+    /// </summary>
     public string Fen => Core.Fen.GetFen(_game.Board);
 
+    /// <summary>
+    /// The running status of the engine
+    /// </summary>
     public GameStatus Status { get; private set; } = GameStatus.NotStarted;
+    /// <summary>
+    /// The outcome of the current game
+    /// </summary>
     public GameOutcome Outcome { get; private set; } = GameOutcome.None;
+    /// <summary>
+    /// The color of the winner of the game, or null if it is not finished
+    /// </summary>
     public PieceColor? Winner { get; private set; }
+    /// <summary>
+    /// Whether or not a player can claim a draw
+    /// </summary>
     public bool CanClaimDraw => claimableDraw is not null;
+    /// <summary>
+    /// The color of the current side to move
+    /// </summary>
     public PieceColor CurrentColor => _game.CurrentColor;
+    /// <summary>
+    /// The number of full moves that have been made on the current board
+    /// </summary>
     public int FullMoveNumber => _game.Board.Moves;
     
+    /// <summary>
+    /// The type of draw that can currently be claimed
+    /// </summary>
     public ClaimableDrawType? ClaimableDraw => claimableDraw;
     private ClaimableDrawType? claimableDraw;
 
+    /// <summary>
+    /// Gets a list of every legal move on the board for the current color
+    /// </summary>
     public IReadOnlyList<MoveInfo> LegalMoves
         => MoveGeneration.GenerateLegalMoves(_game.Board,_game.CurrentColor).AsReadOnly();
-    // Gotta love LINQ... :P
+    /// <summary>
+    /// Gets a list of every legal move that a piece at the specified position can make
+    /// </summary>
     public IReadOnlyList<Position> LegalTargets(Position from)
         => LegalMoves.Where(m => m.Move.From == from).Select(m => m.Move.To).Distinct().ToList().AsReadOnly();
 
@@ -237,6 +280,9 @@ public sealed class Engine
         return true;
     }
 
+    /// <summary>
+    /// Attempts to claim the specified draw
+    /// </summary>
     public void ClaimDraw(ClaimableDrawType type)
     {
         // TODO: Add proper failure indication to this
@@ -250,6 +296,11 @@ public sealed class Engine
         if (UpdateState()) GameEnded?.Invoke(Outcome,Winner);
     }
 
+    /// <summary>
+    /// Attempts to make a move on the current board
+    /// </summary>
+    /// <param name="move">The move to be attempted</param>
+    /// <returns>A MoveOutcome object representing the result of the attempt</returns>
     public MoveOutcome TryMove(Move move)
     {
         var result = _game.TryMakeMove(move, out var applied, out var reason);
@@ -262,12 +313,30 @@ public sealed class Engine
         return new() { Success = result, Applied = result ? applied : null, Reason = reason };
     }
 
+    /// <summary>
+    /// Attempts to make a move on the current board
+    /// </summary>
+    /// <param name="from">The position the moving piece should start from</param>
+    /// <param name="to">The position the moving piece shoud end at</param>
+    /// <param name="promotion">The piece that the moving piece should be promoted to if the move is a promotion</param>
+    /// <returns>A MoveOutcome object representing the result of the attempt</returns>
     public MoveOutcome TryMove(Position from, Position to, PieceType promotion)
         => TryMove(new Move { From = from, To = to, Promotion = promotion });
 
+    /// <summary>
+    /// Attempts to make a move on the current board
+    /// </summary>
+    /// <param name="from">The position the moving piece should start from</param>
+    /// <param name="to">The position the moving piece shoud end at</param>
+    /// <returns>A MoveOutcome object representing the result of the attempt</returns>
     public MoveOutcome TryMove(Position from, Position to)
         => TryMove(from,to,PieceType.None);
 
+    /// <summary>
+    /// Attempts to make a move on the current board
+    /// </summary>
+    /// <param name="uci">A UCI string representing the move to be attempted</param>
+    /// <returns>A MoveOutcome object representing the result of the attempt</returns>
     public MoveOutcome TryMoveUci(string uci)
     {
         try { return TryMove(Move.FromUCI(uci)); }
@@ -277,10 +346,24 @@ public sealed class Engine
         }
     }
 
+    /// <summary>
+    /// Finds a piece on the board
+    /// </summary>
+    /// <param name="p">The position to search for a piece</param>
+    /// <returns>The piece found at the specified position, or a piece with PieceType.None if nothing was found</returns>
     public Piece PieceAt(Position p) => _game.Board.PieceAt(p);
     
+    /// <summary>
+    /// Raised when a move is successfully applied <br/>
+    /// The info of the applied move is passed
+    /// </summary>
     public event Action<MoveInfo>? MoveApplied;
     
     private bool gameEndedInvoked = false;
+    
+    /// <summary>
+    /// Raised when the running game comes to an end <br/>
+    /// The outcome of the game and the color of the winner is passed
+    /// </summary>
     public event Action<GameOutcome,PieceColor?>? GameEnded;
 }
