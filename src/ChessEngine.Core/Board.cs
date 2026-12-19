@@ -247,4 +247,11 @@ internal class Board
             yield return PieceAt(pos);
         }
     }
+    
+    internal IEnumerable<(Position Position, Piece Piece)> EnumerateBoard()
+    {
+        for (int y = 1; y <= 8; y++)
+        for (int x = 1; x <= 8; x++)
+            yield return (new(x,y), PieceAt(new(x,y)));
+    }
 }
