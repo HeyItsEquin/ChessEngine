@@ -62,8 +62,9 @@
         </member>
         <member name="M:ChessEngine.Core.EngineEnumExtensions.HomeRank(ChessEngine.Core.PieceColor,ChessEngine.Core.PieceType)">
             <summary>
-            Finds the proper home rank of a piece of this color
+            Finds the proper home rank of a piece of the specified color
             </summary>
+            <param name="clr">The color of the piece</param>=
             <param name="piece">The type of piece to find the home rank for</param>
             <returns>A number representing the home rank of a piece of this color and the specified type</returns>
         </member>
@@ -98,6 +99,129 @@
         <member name="T:ChessEngine.Core.Engine">
             <summary>
             The Chess Engine. This is the class you will use to interact with the API and run a game
+            </summary>
+        </member>
+        <member name="M:ChessEngine.Core.Engine.CreateNewGame">
+            <summary>
+            Creates a new engine with a running game
+            </summary>
+        </member>
+        <member name="M:ChessEngine.Core.Engine.CreateFromFen(System.String)">
+            <summary>
+            Creates a new engine with an initial board state represented by an FEN string
+            </summary>
+            <param name="fen">The FEN string that represents the initial board state</param>
+        </member>
+        <member name="M:ChessEngine.Core.Engine.TryCreateFromFen(System.String,ChessEngine.Core.Engine@)">
+            <summary>
+            Attempts to create a new Engine with an initial board state represented by an FEN string
+            </summary>
+            <param name="fen">The FEN string that represents the initial board state</param>
+            <param name="engine">An out parameter that is set to the resulting engine, or null if the operation failed</param>
+        </member>
+        <member name="P:ChessEngine.Core.Engine.Fen">
+            <summary>
+            Converts the current board state into a string in FEN format
+            </summary>
+        </member>
+        <member name="P:ChessEngine.Core.Engine.Status">
+            <summary>
+            The running status of the engine
+            </summary>
+        </member>
+        <member name="P:ChessEngine.Core.Engine.Outcome">
+            <summary>
+            The outcome of the current game
+            </summary>
+        </member>
+        <member name="P:ChessEngine.Core.Engine.Winner">
+            <summary>
+            The color of the winner of the game, or null if it is not finished
+            </summary>
+        </member>
+        <member name="P:ChessEngine.Core.Engine.CanClaimDraw">
+            <summary>
+            Whether or not a player can claim a draw
+            </summary>
+        </member>
+        <member name="P:ChessEngine.Core.Engine.CurrentColor">
+            <summary>
+            The color of the current side to move
+            </summary>
+        </member>
+        <member name="P:ChessEngine.Core.Engine.FullMoveNumber">
+            <summary>
+            The number of full moves that have been made on the current board
+            </summary>
+        </member>
+        <member name="P:ChessEngine.Core.Engine.ClaimableDraw">
+            <summary>
+            The type of draw that can currently be claimed
+            </summary>
+        </member>
+        <member name="P:ChessEngine.Core.Engine.LegalMoves">
+            <summary>
+            Gets a list of every legal move on the board for the current color
+            </summary>
+        </member>
+        <member name="M:ChessEngine.Core.Engine.LegalTargets(ChessEngine.Core.Position)">
+            <summary>
+            Gets a list of every legal move that a piece at the specified position can make
+            </summary>
+        </member>
+        <member name="M:ChessEngine.Core.Engine.ClaimDraw(ChessEngine.Core.ClaimableDrawType)">
+            <summary>
+            Attempts to claim the specified draw
+            </summary>
+        </member>
+        <member name="M:ChessEngine.Core.Engine.TryMove(ChessEngine.Core.Move)">
+            <summary>
+            Attempts to make a move on the current board
+            </summary>
+            <param name="move">The move to be attempted</param>
+            <returns>A MoveOutcome object representing the result of the attempt</returns>
+        </member>
+        <member name="M:ChessEngine.Core.Engine.TryMove(ChessEngine.Core.Position,ChessEngine.Core.Position,ChessEngine.Core.PieceType)">
+            <summary>
+            Attempts to make a move on the current board
+            </summary>
+            <param name="from">The position the moving piece should start from</param>
+            <param name="to">The position the moving piece shoud end at</param>
+            <param name="promotion">The piece that the moving piece should be promoted to if the move is a promotion</param>
+            <returns>A MoveOutcome object representing the result of the attempt</returns>
+        </member>
+        <member name="M:ChessEngine.Core.Engine.TryMove(ChessEngine.Core.Position,ChessEngine.Core.Position)">
+            <summary>
+            Attempts to make a move on the current board
+            </summary>
+            <param name="from">The position the moving piece should start from</param>
+            <param name="to">The position the moving piece shoud end at</param>
+            <returns>A MoveOutcome object representing the result of the attempt</returns>
+        </member>
+        <member name="M:ChessEngine.Core.Engine.TryMoveUci(System.String)">
+            <summary>
+            Attempts to make a move on the current board
+            </summary>
+            <param name="uci">A UCI string representing the move to be attempted</param>
+            <returns>A MoveOutcome object representing the result of the attempt</returns>
+        </member>
+        <member name="M:ChessEngine.Core.Engine.PieceAt(ChessEngine.Core.Position)">
+            <summary>
+            Finds a piece on the board
+            </summary>
+            <param name="p">The position to search for a piece</param>
+            <returns>The piece found at the specified position, or a piece with PieceType.None if nothing was found</returns>
+        </member>
+        <member name="E:ChessEngine.Core.Engine.MoveApplied">
+            <summary>
+            Raised when a move is successfully applied <br/>
+            The info of the applied move is passed
+            </summary>
+        </member>
+        <member name="E:ChessEngine.Core.Engine.GameEnded">
+            <summary>
+            Raised when the running game comes to an end <br/>
+            The outcome of the game and the color of the winner is passed
             </summary>
         </member>
         <member name="T:ChessEngine.Core.FenParseException">
