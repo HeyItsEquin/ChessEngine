@@ -206,4 +206,14 @@ public readonly record struct MoveInfo
     public PieceType PromotionType { get; init; }
     // public bool GivesCheck { get; init; }
     // public bool IsCheckmate { get; init; }
+
+    /// <summary>
+    /// A Piece object representing the piece that this move operated on
+    /// </summary>
+    public Piece Piece => new(PieceType,PieceColor);
+    
+    /// <summary>
+    /// A Piece object representing the piece that this move captured (or Piece.None if move is not a capture)
+    /// </summary>
+    public Piece CapturedPiece => new(CapturedType,CaptureColor);
 }

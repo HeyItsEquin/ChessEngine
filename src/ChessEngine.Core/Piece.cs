@@ -45,4 +45,6 @@ public readonly record struct Piece(PieceType Type, PieceColor Color)
         "n" => PieceType.Knight,
         _ => PieceType.None
     };
+    
+    public static Piece None => new(PieceType.None,PieceColor.White);
 }

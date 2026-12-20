@@ -153,6 +153,7 @@ public sealed class Engine
     private Engine(Game game) => _game = game;
     
     internal Board Board => _game.Board;
+    internal Game Game => _game;
 
     /// <summary>
     /// Creates a new engine with a running game
@@ -232,6 +233,12 @@ public sealed class Engine
     public ClaimableDrawType? ClaimableDraw => claimableDraw;
     private ClaimableDrawType? claimableDraw;
 
+ 
+    /// <summary>
+    /// Gets a list of every move that has been played in this current instance
+    /// </summary>
+    public IReadOnlyList<MoveInfo> MoveHistory
+        => _game.Board.MoveHistory.AsReadOnly();
     /// <summary>
     /// Gets a list of every legal move on the board for the current color
     /// </summary>

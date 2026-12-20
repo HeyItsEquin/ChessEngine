@@ -1,4 +1,5 @@
 using System.Reflection;
+using ChessEngine.Bot;
 using ChessEngine.Core;
 
 namespace ChessEngine.Tests.Support;
@@ -28,6 +29,19 @@ public interface IBotUnderTest
     /// <param name="engine">The engine holding the current position.</param>
     /// <returns>The chosen move, or null when no move should be played.</returns>
     Move? ChooseMove(Engine engine);
+}
+
+public sealed class BotImplement : IBotUnderTest
+{
+    public string Name { get; } = "Chess Bot";
+    public bool IsImplemented { get; } = true;
+
+    public Move? ChooseMove(Engine engine)
+    {
+        ChessBot b = new(engine.CurrentColor,engine);
+        try { return b.ChooseBest(); }
+        catch (InvalidOperationException) { return null; }
+    }
 }
 
 /// <summary>
@@ -206,6 +220,7 @@ public static class BotRegistry
             new FirstLegalMoveBot(),
             new CaptureGreedyBot(),
             new RandomBot(),
+            new BotImplement()
         };
 
         foreach (var candidate in RealBotCandidates())

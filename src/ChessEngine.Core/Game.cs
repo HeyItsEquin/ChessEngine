@@ -65,4 +65,12 @@ internal class Game
             yield return (pos, Board.PieceAt(pos));
         }
     }
+
+    internal Game Clone() => new()
+    {
+        Board = Board.Clone(),
+        InGame = InGame,
+        SeenBoards = SeenBoards.ToDictionary(entry => entry.Key,
+                                             entry => entry.Value)
+    };
 }

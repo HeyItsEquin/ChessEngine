@@ -1,5 +1,17 @@
 namespace ChessEngine.Core;
 
+internal readonly record struct BoardState
+{
+    public PieceColor SideToMove { get; init; }
+    public Position? EnPassantTarget { get; init; }
+    public bool WhiteKingSideCastle { get; init; }
+    public bool WhiteQueenSideCastle { get; init; }
+    public bool BlackKingSideCastle { get; init; }
+    public bool BlackQueenSideCastle { get; init; }
+    public int HalfMoves { get; init; }
+    public int Moves{ get; init; }
+}
+
 internal class Board
 {
     private Piece[] field = new Piece[64];
@@ -20,6 +32,9 @@ internal class Board
     internal List<MoveInfo> LegalMoveCacheBlack = [];
     internal bool LegalMoveCacheWhiteDirty = true;
     internal bool LegalMoveCacheBlackDirty = true;
+    
+    internal List<MoveInfo> MoveHistory => moveHistory.ToList().ConvertAll((el) => el.Move);
+    private Stack<(MoveInfo Move, BoardState State)> moveHistory = [];
 
     public override string ToString()
     {
@@ -53,6 +68,7 @@ internal class Board
         BlackQueenSideCastle = b.BlackQueenSideCastle;
         HalfMoves = b.HalfMoves;
         Moves = b.Moves;
+        moveHistory = [];
         Initialized = true;
     }
     
@@ -76,6 +92,8 @@ internal class Board
 
     internal void ApplyMove(MoveInfo m)
     {
+        AddToHistory(m);
+
         LegalMoveCacheWhiteDirty = true;
         LegalMoveCacheBlackDirty = true;
 
@@ -133,6 +151,20 @@ internal class Board
         if (SideToMove == PieceColor.Black)
             Moves++;
         SideToMove = SideToMove == PieceColor.White ? PieceColor.Black : PieceColor.White;
+    }
+    
+    private void AddToHistory(MoveInfo mi)
+    {
+        var s = new BoardState
+        {
+            SideToMove = SideToMove,
+            EnPassantTarget = EnPassantTarget,
+            WhiteKingSideCastle = WhiteKingSideCastle,
+            WhiteQueenSideCastle = WhiteQueenSideCastle,
+            BlackKingSideCastle = BlackKingSideCastle,
+            BlackQueenSideCastle = BlackQueenSideCastle
+        };
+        moveHistory.Push((mi,s));
     }
     
     internal bool TryApplyMove(Move move, out MoveInfo applied, out MoveError failReason)
@@ -231,7 +263,11 @@ internal class Board
             BlackQueenSideCastle = BlackQueenSideCastle,
             Initialized = Initialized,
             HalfMoves = HalfMoves,
-            Moves = Moves
+            Moves = Moves,
+            LegalMoveCacheWhite = LegalMoveCacheWhite,
+            LegalMoveCacheWhiteDirty = LegalMoveCacheWhiteDirty,
+            LegalMoveCacheBlack = LegalMoveCacheBlack,
+            LegalMoveCacheBlackDirty = LegalMoveCacheBlackDirty,
         };
     }
 
@@ -253,5 +289,34 @@ internal class Board
         for (int y = 1; y <= 8; y++)
         for (int x = 1; x <= 8; x++)
             yield return (new(x,y), PieceAt(new(x,y)));
+    }
+    
+    // NEVER CALL THIS SHIT IF IT AIN'T ACTUALLY THE LAST MOVE
+    private void ReverseMove(MoveInfo mi, BoardState state)
+    {
+        // TODO: Add proper validation to this
+        SetPieceAt(mi.From,mi.Piece);
+        SetPieceAt(mi.To,Piece.None);
+        
+        if (mi.CaptureSquare is Position cap)
+            SetPieceAt(cap,mi.CapturedPiece);
+        
+        SideToMove = state.SideToMove;
+        EnPassantTarget = state.EnPassantTarget;
+        WhiteKingSideCastle = state.WhiteKingSideCastle;
+        WhiteQueenSideCastle = state.WhiteQueenSideCastle;
+        BlackKingSideCastle = state.BlackKingSideCastle;
+        BlackQueenSideCastle = state.BlackQueenSideCastle;
+        HalfMoves = state.HalfMoves;
+        Moves = state.Moves;
+        
+        LegalMoveCacheWhiteDirty = true;
+        LegalMoveCacheBlackDirty = true;
+    }
+
+    internal void UndoLastMove()
+    {
+        var m = moveHistory.Pop();
+        ReverseMove(m.Move,m.State);
     }
 }
