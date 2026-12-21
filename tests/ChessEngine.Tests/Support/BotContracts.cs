@@ -34,7 +34,7 @@ public interface IBotUnderTest
 public sealed class BotImplement : IBotUnderTest
 {
     public string Name { get; } = "Chess Bot";
-    public bool IsImplemented { get; } = true;
+    public bool IsImplemented { get; } = false;
 
     public Move? ChooseMove(Engine engine)
     {
@@ -220,7 +220,6 @@ public static class BotRegistry
             new FirstLegalMoveBot(),
             new CaptureGreedyBot(),
             new RandomBot(),
-            new BotImplement()
         };
 
         foreach (var candidate in RealBotCandidates())

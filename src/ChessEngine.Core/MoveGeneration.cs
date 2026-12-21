@@ -39,12 +39,19 @@ internal class MoveGeneration
             var copy = b.Clone();
             copy.ApplyMove(move);
 
+            var preAnnotate = move;
+
             var king = copy.FindKing(color);
             if (king is null) continue;
 
-            var opponent = color == PieceColor.White ? PieceColor.Black : PieceColor.White;
-            if (!IsSquareAttacked(copy, king.Value, opponent))
-                legal.Add(move);
+            var enemyKing = copy.FindKing(color.Other());
+            if (enemyKing is null) continue;
+
+            if (IsSquareAttacked(copy,enemyKing.Value,color))
+                preAnnotate = preAnnotate with { GivesCheck = true };
+
+            if (!IsSquareAttacked(copy, king.Value, color.Other()))
+                legal.Add(preAnnotate);
         }
 
         if (color == PieceColor.White)

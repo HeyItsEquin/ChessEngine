@@ -127,10 +127,7 @@ internal class Board
         
         EnPassantTarget = null;
         if (m.Type == MoveType.DoublePawnPush)
-        {
-            var candidate = new Position(m.From.x, (m.From.y + m.To.y)/2);
-            EnPassantTarget = HasLegalEnPassantCapture(candidate,m.PieceColor) ? candidate : null;
-        }
+            EnPassantTarget = new Position(m.From.x, (m.From.y + m.To.y)/2);
         
         if (m.PieceType == PieceType.King)
         {
@@ -162,7 +159,9 @@ internal class Board
             WhiteKingSideCastle = WhiteKingSideCastle,
             WhiteQueenSideCastle = WhiteQueenSideCastle,
             BlackKingSideCastle = BlackKingSideCastle,
-            BlackQueenSideCastle = BlackQueenSideCastle
+            BlackQueenSideCastle = BlackQueenSideCastle,
+            HalfMoves = HalfMoves,
+            Moves = Moves
         };
         moveHistory.Push((mi,s));
     }
@@ -264,10 +263,10 @@ internal class Board
             Initialized = Initialized,
             HalfMoves = HalfMoves,
             Moves = Moves,
-            LegalMoveCacheWhite = LegalMoveCacheWhite,
-            LegalMoveCacheWhiteDirty = LegalMoveCacheWhiteDirty,
-            LegalMoveCacheBlack = LegalMoveCacheBlack,
-            LegalMoveCacheBlackDirty = LegalMoveCacheBlackDirty,
+            LegalMoveCacheWhite = [],
+            LegalMoveCacheWhiteDirty = true,
+            LegalMoveCacheBlack = [],
+            LegalMoveCacheBlackDirty = true,
         };
     }
 
@@ -300,6 +299,17 @@ internal class Board
         
         if (mi.CaptureSquare is Position cap)
             SetPieceAt(cap,mi.CapturedPiece);
+        
+        if (mi.Type == MoveType.CastleKingSide)
+        {
+            SetPieceAt(new(6,mi.PieceColor.HomeRank(PieceType.Rook)),Piece.None);
+            SetPieceAt(new(8,mi.PieceColor.HomeRank(PieceType.Rook)),new(PieceType.Rook,mi.PieceColor));
+        }
+        if (mi.Type == MoveType.CastleQueenSide)
+        {
+            SetPieceAt(new(4,mi.PieceColor.HomeRank(PieceType.Rook)),Piece.None);
+            SetPieceAt(new(1,mi.PieceColor.HomeRank(PieceType.Rook)),new(PieceType.Rook,mi.PieceColor));
+        }
         
         SideToMove = state.SideToMove;
         EnPassantTarget = state.EnPassantTarget;

@@ -204,8 +204,11 @@ public readonly record struct MoveInfo
     /// The PieceType this move promotes a pawn to, or PieceType.None if this move is not a promotion
     /// </summary>
     public PieceType PromotionType { get; init; }
-    // public bool GivesCheck { get; init; }
-    // public bool IsCheckmate { get; init; }
+
+    /// <summary>
+    /// Whether or not this move puts the opponent's king in check
+    /// </summary>
+    public bool GivesCheck { get; init; }
 
     /// <summary>
     /// A Piece object representing the piece that this move operated on
