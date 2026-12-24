@@ -2,6 +2,7 @@ using System.Reflection;
 using ChessEngine.Cli;
 using ChessEngine.Cli.Infrastructure;
 using ChessEngine.Core;
+using Xunit.Sdk;
 
 namespace ChessEngine.Tests.Cli;
 
@@ -128,7 +129,7 @@ public class CommandTests
     {
         var result = Invoke(CommandRegistry.CommandList.First(c => c.Name == "start"), first, second);
 
-        Assert.Equal(ResultType.Success, result.Result);
+        Assert.True(result.Result == ResultType.StartGameBotWhite || result.Result == ResultType.StartGameBotBlack);
         Assert.NotNull(result.NewEngine);
     }
 
