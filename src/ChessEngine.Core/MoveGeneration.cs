@@ -36,6 +36,8 @@ internal class MoveGeneration
         foreach (var move in GeneratePseudoLegalMoves(b,color))
         {
             var preAnnotate = move;
+            
+            b.ApplyMove(move);
 
             var king = b.FindKing(color);
             if (king is null) continue;
@@ -48,6 +50,8 @@ internal class MoveGeneration
 
             if (!IsSquareAttacked(b, king.Value, color.Other()))
                 legal.Add(preAnnotate);
+            
+            b.UndoLastMove();
         }
 
         if (color == PieceColor.White)
