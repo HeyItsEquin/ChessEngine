@@ -1,3 +1,6 @@
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
+
 namespace ChessEngine.Core;
 
 internal class MoveGeneration
@@ -7,6 +10,127 @@ internal class MoveGeneration
     public static readonly (int dx, int dy)[] KnightMoveOffsets = [ (-2,1),(-1,2),(1,2),(2,1),(-2,-1),(-1,-2),(1,-2),(2,-1) ];
     public static readonly (int dx, int dy)[] KingMoveOffsets = [ (-1,1),(0,1),(1,1),(1,0),(1,-1),(0,-1),(-1,-1),(-1,0) ];
     
+    private static List<MoveInfo> GeneratePseudoLegalMoves(_BoardState board)
+    {
+        var moves = new List<MoveInfo>();
+
+        for (int y = 1; y <= 8; y++)
+        for (int x = 1; x <= 8; x++)
+        {
+            var from = new Position(x,y);
+            var piece = board.Get(from.ToIndex());
+            if (piece == 0) continue;
+            
+        }
+        
+        return moves;
+    }
+
+    private static void AddPawnMoves(_BoardState board, List<MoveInfo> moves, Position from, Piece piece)
+    {
+        var dy = piece.Color == PieceColor.Black ? -1 : 1;
+        int startRank = piece.Color.HomeRank(PieceType.Pawn);
+        
+        var one = from.Offset(0,dy);
+        if (board.Get(one.ToIndex()) == 0)
+        {
+            if (one.y is 8 or 1)
+                AddPromotionMoves(moves,from,one,piece,null,null);
+            else
+                moves.Add(new MoveInfo { Move = new() { From = from, To = one }, PieceType = piece.Type, PieceColor = piece.Color });
+
+            if (from.y == startRank)
+            {
+                var two = from.Offset(0,dy*2);
+                if (board.Get(two.ToIndex()) == 0)
+                    moves.Add(new MoveInfo { Move = new() { From = from, To = two }, PieceType = piece.Type, PieceColor = piece.Color, Type = MoveType.DoublePawnPush });
+            }
+        }
+        
+        foreach (int dx in new[] {-1, 1})
+        {
+            var to = from.Offset(dx,dy);
+            if (!to.IsOnBoard) continue;
+
+            var target = board.Get(to.ToIndex());
+            if (target != 0 && target.Color != piece.Color)
+            {
+                if (to.y is 8 or 1)
+                    AddPromotionMoves(moves,from,to,piece,target,to);
+                else
+                    moves.Add(new MoveInfo { Move = new() { From = from, To = to }, PieceType = piece.Type, PieceColor = piece.Color, CapturedType = target.Type, CaptureColor = target.Color, CaptureSquare = to });
+            }
+            else if (target == 0 && board.EnPassant is Position ep && ep == to)
+            {
+                var victim = board.Get(to.Offset(0,-dy).ToIndex());
+                moves.Add(new MoveInfo
+                {
+                    Move = new() { From = from, To = to }, PieceType = piece.Type, PieceColor = piece.Color,
+                    CapturedType = victim.Type, CaptureColor = victim.Color, CaptureSquare = to.Offset(0,-dy),
+                    Type = MoveType.EnPassant
+                });
+            }
+        }
+    }
+
+    private static void AddKnightMoves(_BoardState board, List<MoveInfo> moves, Position from, Piece piece)
+    {
+        foreach (var (dx, dy) in KnightMoveOffsets)
+        {
+            var to = from.Offset(dx,dy);
+            if (!to.IsOnBoard) continue;
+
+            var target = board.Get(to.ToIndex());
+            if (target == 0)
+                moves.Add(new MoveInfo { Move = new() { From = from, To = to }, PieceType = piece.Type, PieceColor = piece.Color });
+            else if (target.Color != piece.Color)
+                moves.Add(new MoveInfo { Move = new() { From = from, To = to }, PieceType = piece.Type, PieceColor = piece.Color, CapturedType = target.Type, CaptureColor = target.Color, CaptureSquare = to });
+        }
+    }
+
+    private static void AddSliderMoves(_BoardState board, List<MoveInfo> moves, Position from, Piece piece, (int,int)[] dirs)
+    {
+        foreach (var (dx, dy) in dirs)
+        {
+            var cur = from.Offset(dx,dy);
+            while (cur.IsOnBoard)
+            {
+                var target = board.Get(cur.ToIndex());
+                if (target == 0)
+                    moves.Add(new MoveInfo { Move = new() { From = from, To = cur }, PieceType = piece.Type, PieceColor = piece.Color });
+                else
+                {
+                    if (target.Color != piece.Color)
+                    {
+                        moves.Add(new MoveInfo
+                        {
+                            Move = new() { From = from, To = cur }, PieceColor = piece.Color,
+                            PieceType = piece.Type, CapturedType = target.Type, CaptureSquare = cur, CaptureColor = target.Color
+                        });
+                    }
+                    break;
+                }
+
+                cur = cur.Offset(dx,dy);
+            }
+        }
+    }
+
+    private static void AddKingMoves(_BoardState board, List<MoveInfo> moves, Position from, Piece piece)
+    {
+        foreach (var (dx, dy) in KingMoveOffsets)
+        {
+            var to = from.Offset(dx,dy);
+            if (!to.IsOnBoard) continue;
+
+            var target = board.Get(to.ToIndex());
+            if (target.Type == PieceType.None)
+                moves.Add(new MoveInfo { Move = new() { From = from, To = to }, PieceType = piece.Type, PieceColor = piece.Color });
+            else if (target.Color != piece.Color)
+                moves.Add(new MoveInfo { Move = new() { From = from, To = to }, PieceType = piece.Type, PieceColor = piece.Color, CapturedType = target.Type, CaptureColor = target.Color, CaptureSquare = to });
+        }
+    }
+
     public static bool IsInCheck(Board b, PieceColor color)
     {
         var king = b.FindKing(color);
