@@ -46,5 +46,31 @@ public readonly record struct Piece(PieceType Type, PieceColor Color)
         _ => PieceType.None
     };
     
-    public static Piece None => new(PieceType.None,PieceColor.White);
+    public static Piece None => Decode(0);
+    
+    public static implicit operator int(Piece p) => Encode(p);
+
+    internal static int Encode(Piece p)
+        => (int)p.Type * (p.Color == PieceColor.White ? 1 : -1);
+
+    internal static Piece Decode(int pr)
+    {
+        var clr = (pr < 0) ? PieceColor.Black : PieceColor.White;
+        return new((PieceType)Math.Abs(pr), clr);
+    }
+    
+    internal static PieceType TypeOf(int pr) => (PieceType)Math.Abs(pr);
+
+    internal static int PawnOf(PieceColor clr)
+        => Encode(new(PieceType.Pawn,clr));
+    internal static int KnightOf(PieceColor clr)
+        => Encode(new(PieceType.Knight,clr));
+    internal static int BishopOf(PieceColor clr)
+        => Encode(new(PieceType.Bishop,clr));
+    internal static int RookOf(PieceColor clr)
+        => Encode(new(PieceType.Rook,clr));
+    internal static int QueenOf(PieceColor clr)
+        => Encode(new(PieceType.Queen,clr));
+    internal static int KingOf(PieceColor clr)
+        => Encode(new(PieceType.King,clr));
 }
