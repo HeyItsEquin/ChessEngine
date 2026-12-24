@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../ChessEngine.Core/ChessEngine.Core.csproj" />
+    <ProjectReference Include="../ChessEngine.Bot/ChessEngine.Bot.csproj" />
     <PackageReference Include="Pastel" />
   </ItemGroup>
 </Project>

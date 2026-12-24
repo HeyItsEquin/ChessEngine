@@ -87,8 +87,8 @@ public class StartCommand : Command
         if (color != "white" && color != "black")
             return CommandResult.Failure("Argument 2 must be either 'white' or 'black'");
         
-        var botColor = color == "white" ? PieceColor.White : PieceColor.Black;
-        return CommandResult.Success(newEngine: Engine.CreateNewGame());
+        var status = color == "white" ? ResultType.StartGameBotWhite : ResultType.StartGameBotBlack;
+        return new CommandResult(status,"",Engine.CreateNewGame());
     }
 }
 

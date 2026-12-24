@@ -1,5 +1,6 @@
 using ChessEngine.Cli.Infrastructure;
 using ChessEngine.Core;
+using ChessEngine.Bot;
 using ChessEngine.Cli.Utils;
 using Pastel;
 
@@ -13,6 +14,8 @@ public class ChessRepl : Repl
     
     private bool threefoldDrawDeclined = false;
     private bool fiftyMoveDrawDeclined = false;
+
+    private PieceColor? botColor;
 
     protected override void OnQuit()
     {
@@ -39,6 +42,7 @@ public class ChessRepl : Repl
                 WriteLine($"It's a draw! {game.Outcome.Describe()}");
 
             game = null;
+            botColor = null;
         }
         
         if (game is not null && game.CanClaimDraw)
@@ -107,6 +111,8 @@ public class ChessRepl : Repl
                 game = res.NewEngine;
                 threefoldDrawDeclined = false;
                 fiftyMoveDrawDeclined = false;
+                if (res.Result == ResultType.Success)
+                    botColor = null;
             }
             
             var outStr = res.Result == ResultType.Failure ? res.Message.Colored(SemanticColor.Error) : res.Message;
@@ -115,13 +121,63 @@ public class ChessRepl : Repl
                 WriteLine(outStr);
             
             if (res.Result == ResultType.ShouldExitGame)
+            {
                 game = null;
+                botColor = null;
+            }
+            
+            if (res.Result == ResultType.StartGameBotBlack)
+                StartBotGame(PieceColor.Black);
+            if (res.Result == ResultType.StartGameBotWhite)
+                StartBotGame(PieceColor.White);
+            
+            if (res.Result == ResultType.Success)
+                PlayBotTurn();
         }
         catch (ArgumentException e)
         {
             WriteLine("Failed to execute command:".Colored(SemanticColor.Error));
             WriteLine(e.Message.Colored(SemanticColor.Error));
         }
+    }
+    
+    private void StartBotGame(PieceColor botPlaying)
+    {
+        botColor = botPlaying;
+        PlayBotTurn();
+    }
+    
+    private void PlayBotTurn()
+    {
+        if (game is null || botColor is null)
+            return;
+        if (game.Status != GameStatus.Running)
+            return;
+        if (game.CurrentColor != botColor.Value)
+            return;
+        
+        var bot = new ChessBot(botColor.Value, game);
+        
+        var cursorPos = Console.CursorTop;
+        Console.SetCursorPosition(0,0);
+        DrawBoard();
+        Console.SetCursorPosition(0,cursorPos);
+
+        Move move;
+        try
+        {
+            move = bot.ChooseBest(5);
+        }
+        catch (InvalidOperationException)
+        {
+            return;
+        }
+        
+        var res = game.TryMove(move);
+        if (!res)
+            return;
+        
+        WriteLine($"Bot played {move.Uci}");
     }
     
     private void Exit()

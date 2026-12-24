@@ -4,7 +4,7 @@ namespace ChessEngine.Bot;
 
 public class ChessBot
 {
-    private static readonly int DefaultMaxDepth = 2;
+    private static readonly int DefaultMaxDepth = 4;
 
     public PieceColor Maximizer { get; private set; }
     public Engine Context { get; private set; }

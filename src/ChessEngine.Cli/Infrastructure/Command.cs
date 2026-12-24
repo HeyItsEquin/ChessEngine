@@ -7,7 +7,9 @@ public enum ResultType
     Success,
     Failure,
     ShouldExit,
-    ShouldExitGame
+    ShouldExitGame,
+    StartGameBotWhite,
+    StartGameBotBlack
 }
 
 public readonly record struct CommandResult(ResultType Result, string Message, Engine? NewEngine)
