@@ -9,14 +9,19 @@ public class Program
     {
         // var repl = new ChessRepl();
         // repl.Start();
-        var eng = Engine.CreateNewGame();
-        var bot = new ChessBot(PieceColor.Black,eng);
+        var eng = Engine.CreateFromFen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
+        var bot = new ChessBot(PieceColor.White,eng);
         
         eng.TryMoveUci("e2e4");
-
+        eng.TryMoveUci("g8f6");
+        eng.TryMoveUci("e4e5");
+        eng.TryMoveUci("e7e6");
+        eng.TryMoveUci("e5f6");
+        
         var mDepth = 5;
         var lastDiff = 0d;
         var increaseSum = 0d;
+
         for (int i = 1; i <= mDepth; i++)
         {
             Console.Write($"[{i}] ");

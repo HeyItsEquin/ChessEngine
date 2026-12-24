@@ -105,7 +105,7 @@ public class ChessBot
 
     private float ScoreCheckmate(bool maximizer, int depth)
     {
-        var b = maximizer ? -1000 : 1000;
+        var b = maximizer ? -100000 : 100000;
         return b > 0 ? b + depth : b - depth;
     }
 

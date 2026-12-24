@@ -33,24 +33,20 @@ internal class MoveGeneration
             return b.LegalMoveCacheBlack;
 
         var legal = new List<MoveInfo>();
-
         foreach (var move in GeneratePseudoLegalMoves(b,color))
         {
-            var copy = b.Clone();
-            copy.ApplyMove(move);
-
             var preAnnotate = move;
 
-            var king = copy.FindKing(color);
+            var king = b.FindKing(color);
             if (king is null) continue;
 
-            var enemyKing = copy.FindKing(color.Other());
+            var enemyKing = b.FindKing(color.Other());
             if (enemyKing is null) continue;
 
-            if (IsSquareAttacked(copy,enemyKing.Value,color))
+            if (IsSquareAttacked(b,enemyKing.Value,color))
                 preAnnotate = preAnnotate with { GivesCheck = true };
 
-            if (!IsSquareAttacked(copy, king.Value, color.Other()))
+            if (!IsSquareAttacked(b, king.Value, color.Other()))
                 legal.Add(preAnnotate);
         }
 
