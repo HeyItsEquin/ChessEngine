@@ -37,7 +37,7 @@ library: package
 	
 	cd publish/core && rm -f ../ChessEngine.Core.zip && zip -r ../ChessEngine.Core.zip .
 	
-npm: package
+npm: package packagebot
 	cd src/ChessEngine.Core/unity && npm publish
 	
 test:
