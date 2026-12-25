@@ -1,5 +1,7 @@
 CORE_PROJECT := src/ChessEngine.Core/ChessEngine.Core.csproj
+BOT_PROJECT := src/ChessEngine.Bot/ChessEngine.Bot.csproj
 CORE_OUTPUT := src/ChessEngine.Core/bin/Release/netstandard2.1
+BOT_OUTPUT := src/ChessEngine.Bot/bin/Release/netstandard2.1
 UNITY_PACKAGE_PLUGINS := src/ChessEngine.Core/unity/Runtime/Plugins
 
 run:
@@ -20,6 +22,12 @@ package:
 	mkdir -p $(UNITY_PACKAGE_PLUGINS)
 	cp $(CORE_OUTPUT)/ChessEngine.Core.dll $(UNITY_PACKAGE_PLUGINS)/
 	cp $(CORE_OUTPUT)/ChessEngine.Core.xml $(UNITY_PACKAGE_PLUGINS)/
+
+packagebot:
+	dotnet build $(BOT_PROJECT) -c Release -p:DebugType=None -p:DebugSymbols=false
+	mkdir -p $(UNITY_PACKAGE_PLUGINS)
+	cp $(BOT_OUTPUT)/ChessEngine.Bot.dll $(UNITY_PACKAGE_PLUGINS)/
+#   cp $(BOT_OUTPUT)/ChessEngine.Bot.xml $(UNITY_PACKAGE_PLUGINS)/
 
 library: package
 	rm -rf publish/core
