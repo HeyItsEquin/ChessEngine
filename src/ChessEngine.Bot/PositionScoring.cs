@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using ChessEngine.Core;
 
 namespace ChessEngine.Bot;
@@ -11,7 +12,7 @@ internal enum MoveCategory
     CapturePromotion = 4
 }
 
-internal readonly record struct MoveScore(int Priority, int Value)
+internal readonly record struct MoveScore(int Priority, float Value)
 {
     public int CompareTo(MoveScore other)
     {
@@ -148,7 +149,66 @@ internal static class PositionScoring
         -53, -34, -21, -11, -28, -14, -24, -43
     ];
     
-    private static int GetPositionBonus(Piece p, Position pos)
+    private static int[][] MgPositionTables = [
+        PawnPositionTableMg,
+        KnightPositionTableMg,
+        BishopPositionTableMg,
+        RookPositionTableMg,
+        QueenPositionTableMg,
+        KingPositionTableMg
+    ];
+    private static int[][] EgPositionTables = [
+        PawnPositionTableEg,
+        KnightPositionTableEg,
+        BishopPositionTableEg,
+        RookPositionTableEg,
+        QueenPositionTableEg,
+        KingPositionTableEg
+    ];
+
+    private static int MidgameAnchor = 12;
+    private static int EndgameAnchor = 4;
+
+    private static int PositionTableIndex(Piece p, Position pos)
+    {
+        var i = pos.ToIndex();
+        var file = i%8;
+        var rank = i/8;
+
+        var row = p.Color == PieceColor.Black ? rank : 7 - rank;
+        return row*8+file;
+    }
+
+    private static float GetPhaseBlendFactor(_BoardState board, PieceColor color)
+    {
+        var m = GetRemainingMaterialScore(board,color); 
+        var t = Math.Clamp((MidgameAnchor-m)/(MidgameAnchor-EndgameAnchor),0,1);
+        return t*t*(3-2*t);
+    }
+    
+    private static float GetSharedPhaseBlendFactor(_BoardState board)
+    {
+        var fWhite = GetPhaseBlendFactor(board,PieceColor.White);
+        var fBlack = GetPhaseBlendFactor(board,PieceColor.Black);
+        return Math.Min(fWhite,fBlack);
+    }
+
+    private static float GetPositionBonus(_BoardState state, Piece p, Position pos)
+    {
+        if (p.Type == PieceType.None)
+            return 0;
+        
+        var tIdx = (int)p.Type-1;
+        var mgTable = MgPositionTables[tIdx];
+        var egTable = EgPositionTables[tIdx];
+        
+        var i = PositionTableIndex(p,pos);
+        var f = GetSharedPhaseBlendFactor(state);
+
+        return mgTable[i]*(1-f) + egTable[i]*f;
+    }
+
+    private static float GetPositionBonus(Piece p, Position pos)
     {
         if (p.Type == PieceType.None)
             return 0;
@@ -170,9 +230,6 @@ internal static class PositionScoring
         var row = p.Color == PieceColor.Black ? rank : 7 - rank;
         return table[row*8+file];
     }
-
-    private static int GetPositionBonus(MoveInfo mi)
-        => GetPositionBonus(mi.Piece,mi.To);
 
     private static float GetPositionScore(Board b, PieceColor c)
     {
@@ -198,6 +255,26 @@ internal static class PositionScoring
         PieceType.King => 10000,
         _ => throw new ArgumentOutOfRangeException(t.ToString())
     };
+
+    private static int PiecePhaseWeight(PieceType t) => t switch
+    {
+        PieceType.Knight => 1,
+        PieceType.Bishop => 1,
+        PieceType.Rook => 2,
+        PieceType.Queen => 4,
+        _ => 0
+    };
+
+    private static int GetRemainingMaterialScore(_BoardState board, PieceColor color)
+    {
+        int score = 0;
+        for (int i = 0; i < 64; i++)
+        {
+            if (board.Get(i).Color != color) continue;
+            score += PiecePhaseWeight(board.Get(i).Type);
+        }
+        return score;
+    }
 
     internal static float GetPieceAdvantage(Board b, PieceColor c)
     {
