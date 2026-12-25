@@ -13,6 +13,12 @@ internal sealed class LegalMoveTable
         return null;
     }
     
+    internal IReadOnlyList<MoveInfo> Of(PieceColor color)
+        => Moves.Where(mi => mi.PieceColor == color).ToList().AsReadOnly();
+    
+    internal IReadOnlyList<MoveInfo> White => Of(PieceColor.White);
+    internal IReadOnlyList<MoveInfo> Black => Of(PieceColor.Black);
+
     internal LegalMoveTable(IEnumerable<MoveInfo> moves)
     {
         Moves = moves.ToList().AsReadOnly();

@@ -223,14 +223,12 @@ internal static class PositionScoring
     
     internal static bool IsTerminalState(Game g)
     {
-        // ? Removed for performance reasons during testing
-
         if (g.IsCheckmate())
             return true;
-        // if (DrawChecker.IsDraw(g) is not DrawType.None)
-        //     return true;
-        // if (DrawChecker.ClaimableDraw(g) is not null)
-        //     return true;
+        if (DrawChecker.IsDraw(g) is not DrawType.None)
+            return true;
+        if (DrawChecker.ClaimableDraw(g) is not null)
+            return true;
         return false;
     }
     
