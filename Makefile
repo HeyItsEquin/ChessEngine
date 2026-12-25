@@ -19,15 +19,17 @@ publish:
 	
 package:
 	dotnet build $(CORE_PROJECT) -c Release -p:DebugType=None -p:DebugSymbols=false
-	mkdir -p $(UNITY_PACKAGE_PLUGINS)
-	cp $(CORE_OUTPUT)/ChessEngine.Core.dll $(UNITY_PACKAGE_PLUGINS)/
-	cp $(CORE_OUTPUT)/ChessEngine.Core.xml $(UNITY_PACKAGE_PLUGINS)/
-
-packagebot:
 	dotnet build $(BOT_PROJECT) -c Release -p:DebugType=None -p:DebugSymbols=false
+	
+	ilrepack \
+		/out:$(UNITY_PACKAGE_PLUGINS)/ChessEngine.Core.dll \
+		/lib:$(BOT_OUTPUT) \
+		$(CORE_OUTPUT)/ChessEngine.Core.dll \
+		$(BOT_OUTPUT)/ChessEngine.Bot.dll
+
 	mkdir -p $(UNITY_PACKAGE_PLUGINS)
-	cp $(BOT_OUTPUT)/ChessEngine.Bot.dll $(UNITY_PACKAGE_PLUGINS)/
-#   cp $(BOT_OUTPUT)/ChessEngine.Bot.xml $(UNITY_PACKAGE_PLUGINS)/
+
+	cp $(CORE_OUTPUT)/ChessEngine.Core.xml $(UNITY_PACKAGE_PLUGINS)/
 
 library: package
 	rm -rf publish/core
@@ -37,7 +39,7 @@ library: package
 	
 	cd publish/core && rm -f ../ChessEngine.Core.zip && zip -r ../ChessEngine.Core.zip .
 	
-npm: package packagebot
+npm: package
 	cd src/ChessEngine.Core/unity && npm publish
 	
 test:

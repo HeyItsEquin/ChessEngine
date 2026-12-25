@@ -17,8 +17,7 @@ public class ChessBot
 
     public Move ChooseBest(int depth) => BestMove(depth).Move;
     
-    public Move ChooseBest()
-        => ChooseBest(DefaultMaxDepth);
+    public Move ChooseBest() => ChooseBest(DefaultMaxDepth);
 
     internal MoveInfo BestMove(int depth)
     {

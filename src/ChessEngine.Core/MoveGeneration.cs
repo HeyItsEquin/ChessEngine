@@ -1,6 +1,3 @@
-using System.Security.Cryptography;
-using System.Security.Cryptography.X509Certificates;
-
 namespace ChessEngine.Core;
 
 internal class MoveGeneration
@@ -129,6 +126,23 @@ internal class MoveGeneration
             else if (target.Color != piece.Color)
                 moves.Add(new MoveInfo { Move = new() { From = from, To = to }, PieceType = piece.Type, PieceColor = piece.Color, CapturedType = target.Type, CaptureColor = target.Color, CaptureSquare = to });
         }
+    }
+
+    private static void AddCastleMoves(_BoardState board, List<MoveInfo> moves, Position from, Piece piece)
+    {
+    }
+
+    public static bool IsInCheck(_BoardState board, PieceColor color)
+    {
+        Position? king = null;
+        for (int i = 0; i < 64; i++)
+        {
+            var piece = board.Get(i);
+            if (piece.Type == PieceType.King && piece.Color == color)
+                king = Position.FromIndex(i);
+        }
+        if (king is null) return false;
+        return true;
     }
 
     public static bool IsInCheck(Board b, PieceColor color)
