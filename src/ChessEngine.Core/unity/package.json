@@ -1,6 +1,6 @@
 {
   "name": "org.equin.chessengine",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "displayName": "Chess Engine",
   "description": "It's a Chess Engine, you can get a bot too eventually, yay",
   "unity": "2021.3",
