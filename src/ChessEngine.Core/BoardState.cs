@@ -76,6 +76,20 @@ internal record struct _BoardState
     }
 
     internal readonly Piece Get(int idx) => Piece.Decode(Placement[idx]);
+    internal readonly Piece Get(Position p) => Get(p.ToIndex());
+    
+    internal readonly bool IsEmpty(Position p) => Get(p) == 0;
+
+    internal readonly Position? FindKing(PieceColor color)
+    {
+        for(int i = 0; i < 64; i++)
+        {
+            var piece = Get(i);
+            if (piece.Type == PieceType.King && piece.Color == color)
+                return Position.FromIndex(i);
+        }
+        return null;
+    }
 
     internal int[] Placement { get; set; }
     internal PieceColor SideToMove { get; set; }

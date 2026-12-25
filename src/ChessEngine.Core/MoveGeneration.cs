@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+
 namespace ChessEngine.Core;
 
 internal class MoveGeneration
@@ -10,17 +12,65 @@ internal class MoveGeneration
     private static List<MoveInfo> GeneratePseudoLegalMoves(_BoardState board)
     {
         var moves = new List<MoveInfo>();
-
-        for (int y = 1; y <= 8; y++)
-        for (int x = 1; x <= 8; x++)
+        
+        for(int y = 1; y <= 8; y++)
+        for(int x = 1; x <= 8; x++)
         {
             var from = new Position(x,y);
             var piece = board.Get(from.ToIndex());
             if (piece == 0) continue;
             
+            switch(piece.Type)
+            {
+                case PieceType.Pawn:
+                    AddPawnMoves(board,moves,from,piece);
+                    break;
+                case PieceType.Knight:
+                    AddKnightMoves(board,moves,from,piece);
+                    break;
+                case PieceType.Bishop:
+                    AddSliderMoves(board,moves,from,piece,SliderDiagonalOffsets);
+                    break;
+                case PieceType.Rook:
+                    AddSliderMoves(board,moves,from,piece,SliderStraightOffsets);
+                    break;
+                case PieceType.Queen:
+                    AddSliderMoves(board,moves,from,piece,SliderDiagonalOffsets.Concat(SliderStraightOffsets).ToArray());
+                    break;
+                case PieceType.King:
+                    AddKingMoves(board,moves,from,piece);
+                    AddCastleMoves(board,moves,from,piece);
+                    break;
+            }
         }
         
-        return moves;
+        return [.. moves.Where((move) => move.CapturedType != PieceType.King)];
+    }
+
+    internal static List<MoveInfo> GenerateLegalMoves(_Board b)
+    {
+        var legal = new List<MoveInfo>();
+        foreach (var move in GeneratePseudoLegalMoves(b.State))
+        {
+            var preAnnotate = move;
+
+            b.ApplyMove(move);
+
+            var king = b.State.FindKing(move.PieceColor);
+            if (king is null) continue;
+
+            var enemyKing = b.State.FindKing(move.PieceColor.Other());
+            if (enemyKing is null) continue;
+
+            if (IsSquareAttacked(b.State,enemyKing.Value,move.PieceColor))
+                preAnnotate = preAnnotate with { GivesCheck = true };
+            
+            if (!IsSquareAttacked(b.State,king.Value,move.PieceColor.Other()))
+                legal.Add(preAnnotate);
+
+            b.UndoLastMove();
+        }
+        return legal;
     }
 
     private static void AddPawnMoves(_BoardState board, List<MoveInfo> moves, Position from, Piece piece)
@@ -130,6 +180,57 @@ internal class MoveGeneration
 
     private static void AddCastleMoves(_BoardState board, List<MoveInfo> moves, Position from, Piece piece)
     {
+        var homeRank = piece.Color.HomeRank(PieceType.King);
+        if (from.x != 5 || from.y != homeRank) return;
+
+        if (IsInCheck(board, piece.Color)) return;
+
+        bool kingSideRight = piece.Color == PieceColor.White ? board.Castling.HasFlag(CastlingRights.WK) : board.Castling.HasFlag(CastlingRights.BK);
+        if (kingSideRight)
+        {
+            var rFrom = new Position(8,homeRank);
+            var transit = new Position(6,homeRank);
+            var kTo = new Position(7,homeRank);
+
+            if (board.Get(rFrom.ToIndex()).Type == PieceType.Rook
+                && board.Get(rFrom.ToIndex()).Color == piece.Color
+                && board.Get(transit.ToIndex()) == 0
+                && board.Get(kTo.ToIndex()) == 0
+                && !IsSquareAttacked(board,transit,piece.Color.Other())
+                && !IsSquareAttacked(board,kTo,piece.Color.Other()))
+            {
+                moves.Add(new MoveInfo
+                {
+                    Move = new() { From = from, To = kTo },
+                    PieceType = piece.Type, PieceColor = piece.Color,
+                    Type = MoveType.CastleKingSide
+                });
+            }
+        }
+        bool queenSideRight = piece.Color == PieceColor.White ? board.Castling.HasFlag(CastlingRights.WQ) : board.Castling.HasFlag(CastlingRights.BQ);
+        if (queenSideRight)
+        {
+            var rFrom = new Position(1,homeRank);
+            var bSquare = new Position(2,homeRank);
+            var transit = new Position(4,homeRank);
+            var kTo = new Position(3,homeRank);
+
+            if (board.Get(rFrom.ToIndex()).Type == PieceType.Rook
+                && board.Get(rFrom.ToIndex()).Color == piece.Color
+                && board.Get(bSquare.ToIndex()) == 0
+                && board.Get(transit.ToIndex()) == 0
+                && board.Get(kTo.ToIndex()) == 0
+                && !IsSquareAttacked(board,transit,piece.Color.Other())
+                && !IsSquareAttacked(board,kTo,piece.Color.Other()))
+            {
+                moves.Add(new MoveInfo
+                {
+                    Move = new() { From = from, To = kTo },
+                    PieceType = piece.Type, PieceColor = piece.Color,
+                    Type = MoveType.CastleQueenSide
+                });
+            }
+        }
     }
 
     public static bool IsInCheck(_BoardState board, PieceColor color)
@@ -443,6 +544,48 @@ internal class MoveGeneration
         }
     }
 
+    public static bool IsSquareAttacked(_BoardState b, Position target, PieceColor attacker)
+    {
+        int pdy = attacker == PieceColor.Black ? -1 : 1;
+        foreach (int dx in new[] { -1, 1 })
+        {
+            var src = new Position(target.x+dx,target.y-pdy);
+            if (!src.IsOnBoard) continue;
+            var piece = b.Get(src.ToIndex());
+            if (piece.Type == PieceType.Pawn && piece.Color == attacker) return true;
+        }
+
+        foreach (var (dx, dy) in KnightMoveOffsets)
+        {
+            var src = target.Offset(dx,dy);
+            if (!src.IsOnBoard) continue;
+            var piece = b.Get(src.ToIndex());
+            if (piece.Type == PieceType.Knight && piece.Color == attacker) return true;
+        }
+        
+        foreach (var (dx, dy) in KingMoveOffsets)
+        {
+            var src = target.Offset(dx,dy);
+            if (!src.IsOnBoard) continue;
+            var piece = b.Get(src.ToIndex());
+            if (piece.Type == PieceType.King && piece.Color == attacker) return true;
+        }
+
+        foreach (var (dx,dy) in SliderStraightOffsets)
+        {
+            if (RayHasAttacker(b,target,dx,dy,attacker,PieceType.Rook,PieceType.Queen))
+                return true;
+        }
+
+        foreach (var (dx,dy) in SliderDiagonalOffsets)
+        {
+            if (RayHasAttacker(b,target,dx,dy,attacker,PieceType.Bishop,PieceType.Queen))
+                return true;
+        }
+        
+        return false;
+    }
+
     public static bool IsSquareAttacked(Board b, Position target, PieceColor attacker)
     {
         // pawns
@@ -494,6 +637,23 @@ internal class MoveGeneration
         {
             var piece = b.PieceAt(cur);
             if (piece.Type != PieceType.None)
+            {
+                if (piece.Color == attacker && (piece.Type == pTypeA || piece.Type == pTypeB))
+                    return true;
+                return false;
+            }
+            cur = cur.Offset(dx,dy);
+        }
+        return false;
+    }
+    
+    private static bool RayHasAttacker(_BoardState b, Position from, int dx, int dy, PieceColor attacker, PieceType pTypeA, PieceType pTypeB)
+    {
+        var cur = from.Offset(dx,dy);
+        while (cur.IsOnBoard)
+        {
+            var piece = b.Get(cur.ToIndex());
+            if (piece != 0)
             {
                 if (piece.Color == attacker && (piece.Type == pTypeA || piece.Type == pTypeB))
                     return true;

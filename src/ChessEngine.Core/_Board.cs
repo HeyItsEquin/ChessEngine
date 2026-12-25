@@ -12,6 +12,8 @@ internal sealed class _Board
 
     internal _BoardState State = new();
 
+    internal LegalMoveTable LegalMoves => _legalMoves.Get();
+
     internal long Version { get; private set; }
     private void Touch() => Version++;
     
@@ -63,14 +65,42 @@ internal sealed class _Board
         => moveHistory.Push((mi,UndoInfo.FromState(State)));
 
     private void ClearSquare(Position p) => State.Placement[p.ToIndex()] = 0;
-
     private void SetSquare(Position pos, Piece p) => State.Placement[pos.ToIndex()] = Piece.Encode(p);
 
-    internal bool IsEmpty(Position p) => State.Get(p.ToIndex()).Type == PieceType.None;
-
     private LegalMoveTable BuildLegalMoves()
+        => new(MoveGeneration.GenerateLegalMoves(this));
+    
+    private void ReverseMove(MoveInfo mi, UndoInfo info)
     {
-        // return new(MoveGeneration.GenerateLegalMoves(this,State.SideToMove));
-        return new([]);
+        SetSquare(mi.From,mi.Piece);
+        SetSquare(mi.To,Piece.None);
+        
+        if (mi.CaptureSquare is Position cap)
+            SetSquare(cap,mi.CapturedPiece);
+        
+        if (mi.Type == MoveType.CastleKingSide)
+        {
+            SetSquare(new(6,mi.PieceColor.HomeRank(PieceType.Rook)),Piece.None);
+            SetSquare(new(8,mi.PieceColor.HomeRank(PieceType.Rook)),new(PieceType.Rook,mi.PieceColor));
+        }
+        if (mi.Type == MoveType.CastleQueenSide)
+        {
+            SetSquare(new(4,mi.PieceColor.HomeRank(PieceType.Rook)),Piece.None);
+            SetSquare(new(1,mi.PieceColor.HomeRank(PieceType.Rook)),new(PieceType.Rook,mi.PieceColor));
+        }
+        
+        State.SideToMove = info.SideToMove;
+        State.EnPassant = info.EnPassantTarget;
+        State.Castling = info.Castling;
+        State.HalfMoveClock = info.HalfMoveClock;
+        State.FullMoveNumber = info.FullMoveNumber;
+        
+        Touch();
+    }
+
+    internal void UndoLastMove()
+    {
+        var m = moveHistory.Pop();
+        ReverseMove(m.Move,m.Info);
     }
 }
