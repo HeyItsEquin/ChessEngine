@@ -15,6 +15,14 @@ public class ChessBot
         Context = ctx;
     }
 
+    public async Task<Move> ChooseBestAsync(int depth)
+    {
+        return await Task.Run(() => BestMove(depth).Move);
+    }
+    
+    public async Task<Move> ChooseBestAsync()
+        => await ChooseBestAsync(DefaultMaxDepth);
+
     public Move ChooseBest(int depth) => BestMove(depth).Move;
     
     public Move ChooseBest() => ChooseBest(DefaultMaxDepth);
